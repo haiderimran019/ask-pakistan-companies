@@ -24,3 +24,36 @@ GitHub Actions are pinned to commit SHAs, the token is read-only, and a secret s
 
 **What changed from the original plan:**
 MinIO's community edition was archived upstream in February 2026. MinIO is kept but pinned, and the code uses only the generic S3 API, so the store can be swapped (ADR-0002).
+
+## Milestone 1: manifest and ingestion
+
+**How does ingestion stay idempotent?**
+Each PDF is stored under its SHA-256 (`raw/{ticker}/{fy}/{sha}.pdf`) and written once: the same bytes are a no-op, and different bytes under the same key are refused. The file is written to storage *before* the database row, so a crash in between leaves an orphan object that the next run adopts, never a row pointing at nothing. A changed file gets a new hash and a new document version that points to the one it supersedes.
+
+**How do you know a downloaded PDF is the right report?**
+Search results and portals mislabel files. Before registering, the first pages must name the company and the fiscal year-end. If they mention a *later* reporting period ("year ended June 30, 2026" in a file meant to be FY2025), the file is rejected. Forward-looking dates don't count: Bestway's FY2024 report appoints auditors "for the year ending June 30, 2025", and treating that as evidence of a newer report was a real false positive we hit and fixed. Scanned reports with no text layer get OCR on their cover pages.
+
+**What happens to failures?**
+Nothing is dropped. Every failure becomes a quarantine row with a reason code (`download_blocked`, `not_a_pdf`, `identity_mismatch`, ...), and re-runs bump a counter instead of piling up duplicates. Rejected bytes are kept under `quarantine/` with their provenance (source URL, download time). So once the identity check was fixed, the files could be re-checked without downloading them again.
+
+**Being a polite crawler:**
+The crawler reads robots.txt, waits at least 3 seconds between requests to a host, and retries only on 429/5xx, honouring Retry-After. A 401/403 means stop and ask a human. There's a whole-download deadline, because one government portal sent bytes so slowly that a download stalled for 24 minutes.
+
+## Milestone 2: parse and extract one report
+
+**How do you find the numbers in a 226-page PDF?**
+1. pdfplumber gives every word with its bounding box.
+2. A page counts as a primary statement only if the title sits in the heading area, the page is table-like, and it isn't an analysis or summary page. Annual reports repeat "statement of financial position" dozens of times.
+3. The statement's rows are rebuilt by *position*: the "2026  2025" header line gives the column positions, and each number goes to the nearest column.
+4. Label rules, limited to the right section, map rows to metrics.
+
+**What broke on the first real report?**
+Everything, at first: zero facts. The synthetic tests had all passed. The report printed "Rupees" under each year column instead of "Rupees in '000". The page title's year cut the header region short. A compliance table titled "Balance Sheet" won the tie for primary statement. And the balance sheet had no "Total assets" label, only an unlabelled total. Each fix got a regression test. The lesson: test on real documents early.
+
+**How can you trust an unlabelled total?**
+By arithmetic. The row is accepted only if, in both years, it equals exactly the sum of the asset subtotals above it. The end-to-end test then checks that it equals the other side's total (equity plus liabilities), so the balance sheet balances.
+
+**How is the LLM kept honest?** See ADR-0005. It may pick a row, but the number comes from the parsed cell; the echo must match; every LLM pick goes to review.
+
+**Why doesn't the end-to-end test assert the extracted values?**
+The gold values are labelled by a human, and showing predictions first would bias the labelling. So the test checks the report against itself: both columns are found by rules, every box holds the cited word, the balance sheet balances, and a re-run changes nothing.
