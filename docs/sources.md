@@ -1,26 +1,29 @@
 # Sources
 
-**Primary source:** the PSX Data Portal company page `https://dps.psx.com.pk/company/<TICKER>`. Annual reports are filed there as "Transmission of Annual Report for the year ended …", with PDFs at `https://dps.psx.com.pk/download/document/<id>.pdf`.
+The source of truth is [`data/manifest.csv`](../data/manifest.csv): one row per annual report with company, fiscal year, official URL, SHA-256 and download date. Companies, with their official domains and the names used for the identity check, are in [`data/companies.csv`](../data/companies.csv).
 
-**Fallback:** the company's own investor-relations page.
+## Allowed hosts
 
-Checked 2026-12-23:
-- `dps.psx.com.pk` serves no robots.txt (404). `www.psx.com.pk/robots.txt` disallows only `/cgi-bin/`.
-- Downloads run at most once every 3 seconds with an identifying User-Agent. If a download is blocked, the pipeline stops and a human is asked for the file.
+A manifest URL must be on one of these, or validation fails:
+- PSX: `dps.psx.com.pk`, `financials.psx.com.pk`
+- the company's own domain or a subdomain (e.g. `assets.lucky-cement.com`)
+- an extra official domain listed for the company (`falconcement.com.pk`: attockcement.com redirects there)
 
-| Ticker | Company | Company site (fallback) | FY2026 annual report seen on PSX page |
-|---|---|---|---|
-| LUCK | Lucky Cement | lucky-cement.com | yes (doc 282262) |
-| BWCL | Bestway Cement | bestway.com.pk | to locate in M1 |
-| DGKC | D.G. Khan Cement | dgcement.com | to locate in M1 |
-| MLCF | Maple Leaf Cement | kmlg.com | yes (doc 281787) |
-| FCCL | Fauji Cement | fccl.com.pk (returns 403 to automated requests) | yes (doc 282314) |
-| CHCC | Cherat Cement | gfg.com.pk | to locate in M1 |
-| KOHC | Kohat Cement | kohatcement.com | to locate in M1 |
-| PIOC | Pioneer Cement | pioneercement.com | yes (doc 281695) |
-| ACPL | Attock Cement Pakistan | attockcement.com redirects to falconcement.com.pk (to verify) | yes (doc 282102) |
-| POWER | Power Cement | powercement.com.pk | yes (doc 283792) |
+## How the URLs were found (2026-12-23)
 
-Backups: GWLC (Gharibwal), FLYNG (Flying), THCCL (Thatta).
+| Source | Used for | Notes |
+|---|---|---|
+| Company report pages | LUCK, DGKC, KOHC, PIOC, POWER (all years); BWCL, CHCC FY2026/FY2025 | Listing pages fetched once, robots.txt checked, 3 s between requests |
+| PSX company pages | FY2026 for ACPL, FCCL, MLCF | `dps.psx.com.pk/company/<TICKER>` shows the latest filings |
+| Web search → PSX document IDs | the remaining years | Marked "search lead" in the manifest. Not trusted until the identity check passes |
 
-The exact URL, SHA-256 and download date of every file will be recorded in `data/manifest.csv` (Milestone 1). The URL list is reviewed before any bulk download.
+## What we found and how we respected it
+
+- **PSX announcements search** (`POST /announcements`) returns **403** to scripted requests, and the page uses reCAPTCHA. We treat that as a block: no workaround is attempted, and only plain public document links are used.
+- **Fauji Cement** (`fccl.com.pk`): robots.txt disallows its investor-relations pages, so those pages are not crawled. FCCL reports come from PSX.
+- **Cherat** and **Kohat** serve an incomplete TLS certificate chain. Browsers and macOS accept it; Python's bundled CA store does not. The downloader keeps verification on and uses the operating-system trust store; see `apc.ingest.http`.
+- **Attock Cement**'s domain redirects to `falconcement.com.pk`. A search result mentions a name-change notice, so the company may be rebranding. The legal name stays as listed on PSX until a filing confirms otherwise.
+
+## Identity check
+
+Search-derived links can point to the wrong filing. Before a downloaded PDF is registered, its first pages must mention one of the company's names (`aliases` in `companies.csv`) and the fiscal year. Failures are quarantined with reason `identity_mismatch`, and nothing is registered.
