@@ -51,10 +51,13 @@ Details: [docs/architecture.md](docs/architecture.md). Decisions: [docs/decision
 
 ## Local setup
 
-One-command setup (`docker compose up`) arrives in Milestone 1. For now:
+Requirements: Docker (Compose v2), [uv](https://docs.astral.sh/uv/), and optionally [Ollama](https://ollama.com) for the local LLM.
 
 ```bash
-uv sync                       # Python 3.12 + dev tools
+cp .env.example .env          # then replace every change-me value
+docker compose up -d          # Postgres 18 + pgvector, MinIO (localhost only)
+uv sync                       # Python 3.12 + dependencies
+uv run apc db-upgrade         # apply database migrations
 uv run pre-commit install     # lint, tests and secret scan on commit/push
 scripts/check.sh              # everything CI runs
 ```
