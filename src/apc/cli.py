@@ -128,6 +128,20 @@ def _cmd_db_upgrade(args: argparse.Namespace) -> int:
     from apc.config import REPO_ROOT
 
     command.upgrade(Config(str(REPO_ROOT / "alembic.ini")), "head")
+
+    from apc.config import get_settings
+    from apc.db import connect, set_role_passwords
+
+    s = get_settings()
+    with connect(s) as conn:
+        enabled = set_role_passwords(
+            conn,
+            {
+                s.api_reader_user: s.api_reader_password.get_secret_value(),
+                s.api_writer_user: s.api_writer_password.get_secret_value(),
+            },
+        )
+    print(f"API roles with login: {', '.join(enabled) or 'none (set API_*_PASSWORD)'}")
     return EXIT_OK
 
 

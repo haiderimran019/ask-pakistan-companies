@@ -100,3 +100,26 @@ def resolve_quarantine(
         (resolution, stage, subject, reason_code, reason_code),
     )
     return cur.rowcount
+
+
+API_ROLES = ("apc_reader", "apc_api")
+
+
+def set_role_passwords(conn: psycopg.Connection, passwords: dict[str, str]) -> list[str]:
+    """Enable login for the API roles created by migration 0008. Roles without a configured
+    password stay NOLOGIN, so an unconfigured API can't connect at all."""
+    from psycopg import sql
+
+    changed = []
+    for role, password in passwords.items():
+        if role not in API_ROLES:
+            raise ValueError(f"not an API role: {role}")
+        if not password:
+            continue
+        conn.execute(
+            sql.SQL("ALTER ROLE {} LOGIN PASSWORD {}").format(
+                sql.Identifier(role), sql.Literal(password)
+            )
+        )
+        changed.append(role)
+    return changed

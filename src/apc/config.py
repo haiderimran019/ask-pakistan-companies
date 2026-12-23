@@ -58,6 +58,19 @@ class Settings(BaseSettings):
     # Hard daily cap across all LLM and embedding calls, checked before each call.
     daily_spend_cap_usd: float = Field(default=0.50, ge=0)
 
+    # Question-answering API. It connects with two least-privilege roles (migration 0008):
+    # apc_reader computes answers (read-only sessions), apc_api only appends to the logs.
+    api_reader_user: str = "apc_reader"
+    api_reader_password: SecretStr = SecretStr("")
+    api_writer_user: str = "apc_api"
+    api_writer_password: SecretStr = SecretStr("")
+    api_max_question_chars: int = Field(default=500, ge=20, le=2000)
+    api_rate_per_minute: float = Field(default=10.0, gt=0)  # per client, token bucket
+    api_rate_burst: int = Field(default=5, ge=1)
+    api_request_timeout_seconds: float = Field(default=60.0, gt=0)
+    api_cors_origins: list[str] = ["http://localhost:3000"]
+    narrative_top_k: int = Field(default=6, ge=1, le=20)
+
     # Paths
     manifest_path: Path = REPO_ROOT / "data" / "manifest.csv"
     companies_path: Path = REPO_ROOT / "data" / "companies.csv"
@@ -78,6 +91,20 @@ class Settings(BaseSettings):
             f"host={self.postgres_host} port={self.postgres_port} dbname={self.postgres_db} "
             f"user={self.postgres_user} password={pw}"
         )
+
+    def role_conninfo(self, user: str, password: SecretStr) -> str:
+        return (
+            f"host={self.postgres_host} port={self.postgres_port} dbname={self.postgres_db} "
+            f"user={user} password={password.get_secret_value()}"
+        )
+
+    @property
+    def reader_conninfo(self) -> str:
+        return self.role_conninfo(self.api_reader_user, self.api_reader_password)
+
+    @property
+    def writer_conninfo(self) -> str:
+        return self.role_conninfo(self.api_writer_user, self.api_writer_password)
 
 
 @lru_cache
