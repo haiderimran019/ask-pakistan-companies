@@ -29,6 +29,8 @@ models:
         description: True when the next year's report prints a different comparative.
       - name: restated_value_pkr
         description: The comparative printed in the next year's report, when it differs.
+      - name: restated_citations
+        description: Where the restated comparative is printed, in the same format as citations.
       - name: line_count
         description: Number of printed cells summed into the value.
         tests: [not_null]

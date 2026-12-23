@@ -62,7 +62,13 @@ comparatives as (
         sum(c.normalized_value) as value_pkr,
         bool_or(c.restated_flag) as labelled_restated,
         min(c.document_id::text)::uuid as document_id,
-        min(c.page_no) as page_no
+        min(c.page_no) as page_no,
+        jsonb_agg(jsonb_build_object(
+            'candidate_id', c.candidate_id, 'document_id', c.document_id, 'page_no', c.page_no,
+            'bbox', jsonb_build_array(c.bbox_x0, c.bbox_top, c.bbox_x1, c.bbox_bottom),
+            'raw_text', c.raw_text, 'raw_label', c.raw_label, 'unit_scale', c.unit_scale,
+            'method', c.extraction_method, 'status', c.status, 'component', c.metric_code
+        ) order by c.page_no, c.line_no) as citations
     from {{ ref('stg_fact_candidates') }} c
     where c.column_role = 'prior' and c.report_year = c.fiscal_year + 1
       and c.status in ('validated', 'needs_review')
@@ -78,7 +84,8 @@ select
     case when cmp.value_pkr <> f.value_pkr then cmp.labelled_restated end
         as restatement_labelled,
     case when cmp.value_pkr <> f.value_pkr then cmp.document_id end as restated_document_id,
-    case when cmp.value_pkr <> f.value_pkr then cmp.page_no end as restated_page_no
+    case when cmp.value_pkr <> f.value_pkr then cmp.page_no end as restated_page_no,
+    case when cmp.value_pkr <> f.value_pkr then cmp.citations end as restated_citations
 from all_facts f
 left join comparatives cmp
     on cmp.company_id = f.company_id and cmp.fiscal_year = f.fiscal_year
