@@ -5,7 +5,16 @@ description = "Ask Pakistan's Companies: cited answers to financial questions ab
 readme = "README.md"
 authors = [{ name = "Haider Imran" }]
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "alembic>=1.16",
+    "boto3>=1.40",
+    "httpx>=0.28",
+    "psycopg[binary]>=3.3",
+    "pydantic>=2.11",
+    "pydantic-settings>=2.10",
+    "sqlalchemy>=2.0",
+    "tenacity>=9.1",
+]
 
 [project.scripts]
 apc = "apc.cli:main"
@@ -17,8 +26,10 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "detect-secrets>=1.5.0",
+    "moto[s3]>=5.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
+    "respx>=0.22",
     "ruff>=0.17.8",
 ]
 
