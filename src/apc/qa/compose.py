@@ -5,7 +5,7 @@ figures are always disclosed, never smoothed over."""
 
 from __future__ import annotations
 
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from functools import lru_cache
 from typing import Any, Literal
 
@@ -90,19 +90,23 @@ def short_name(ticker: str) -> str:
     return company_name(ticker).replace(" Limited", "").replace(" Company", "")
 
 
+def _round(v: Decimal, places: int) -> Decimal:
+    return v.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+
+
 def money(value: Decimal) -> str:
     """PKR 12.35 bn / PKR 412.6 mn / PKR 18,250. Sign kept, rounding for display only."""
     sign = "-" if value < 0 else ""
     v = abs(value)
     if v >= Decimal("1e9"):
-        return f"{sign}PKR {v / Decimal('1e9'):,.2f} bn"
+        return f"{sign}PKR {_round(v / Decimal('1e9'), 2):,.2f} bn"
     if v >= Decimal("1e6"):
-        return f"{sign}PKR {v / Decimal('1e6'):,.1f} mn"
-    return f"{sign}PKR {v:,.0f}"
+        return f"{sign}PKR {_round(v / Decimal('1e6'), 1):,.1f} mn"
+    return f"{sign}PKR {_round(v, 0):,.0f}"
 
 
 def pct(value: Decimal) -> str:
-    return f"{value:+.1f}%"
+    return f"{_round(value, 1):+.1f}%"
 
 
 class _Cites:
@@ -281,6 +285,8 @@ def _facts(res: Result, cites: _Cites):
 
 def _rank(res: Result, cites: _Cites):
     plan: RankPlan = res.plan
+    if plan.measure != "value":
+        return _rank_change(res, cites)
     label = METRIC_LABEL[plan.metric]
     col = Column(key=f"{plan.metric}:{plan.year}", label=f"{label.capitalize()} FY{plan.year}")
     rows = []
@@ -321,6 +327,58 @@ def _rank(res: Result, cites: _Cites):
             f"{unranked} could not be included."
         )
     return text, Table(columns=[col], rows=rows), len(ranked), len(res.ranking), res.ranking
+
+
+def _rank_change(res: Result, cites: _Cites):
+    plan: RankPlan = res.plan
+    label = METRIC_LABEL[plan.metric]
+    columns = [
+        Column(key="start", label=f"FY{plan.from_year}"),
+        Column(key="end", label=f"FY{plan.year}"),
+        Column(key="change", label="Change"),
+    ]
+    rows = []
+    for r in res.changes:
+        rows.append(
+            TableRow(ticker=r.ticker, company=company_name(r.ticker), cells=_change_cells(r, cites))
+        )
+
+    def score(r: ChangeRow):
+        return r.delta if plan.measure == "change" else r.pct
+
+    ranked = [r for r in res.changes if score(r) is not None]
+    flat = [c for r in res.changes for c in (r.start, r.end)]
+    if not ranked:
+        return "", Table(columns=columns, rows=rows), 0, len(res.changes), flat
+    by_ticker = {row.ticker: row.cells["change"] for row in rows}
+    what = "increase" if plan.order == "desc" else "decrease"
+    if plan.measure == "pct_change":
+        what = f"percentage {what}"
+    period = f"from FY{plan.from_year} to FY{plan.year}"
+    named = [
+        f"{short_name(r.ticker)} ({by_ticker[r.ticker].display}"
+        f"{_ref(by_ticker[r.ticker].citation_ids)})"
+        for r in ranked[: plan.limit]
+    ]
+    if plan.limit == 1:
+        text = f"The largest {what} in {label} {period} was at {named[0]}."
+    else:
+        text = (
+            f"Largest {what} in {label} {period}: "
+            + ", ".join(f"{i}. {n}" for i, n in enumerate(named, 1))
+            + "."
+        )
+    if plan.order == "asc" and score(ranked[0]) > 0:
+        text += f" No company's {label} fell; these are the smallest increases."
+    if plan.order == "desc" and score(ranked[0]) < 0:
+        text += f" No company's {label} rose; these are the smallest decreases."
+    unranked = len(res.changes) - len(ranked)
+    if unranked:
+        text += (
+            f" Ranked among the {len(ranked)} companies with validated figures for both "
+            f"years; {unranked} could not be included."
+        )
+    return text, Table(columns=columns, rows=rows), len(ranked), len(res.changes), flat
 
 
 def _change_cells(row: ChangeRow, cites: _Cites, prefix: str = "") -> dict[str, TableCell]:
@@ -446,6 +504,23 @@ REFUSALS = {
     "forecast": (
         "I only report figures that companies have published in their annual reports, so I "
         "can't forecast or predict future values."
+    ),
+    "not_covered_basis": (
+        "Only unconsolidated (standalone company) figures are covered, so I can't answer about "
+        "consolidated or group figures. Ask without 'consolidated' to get the standalone figure."
+    ),
+    "advice": (
+        "I can't give investment advice. I can show what the companies reported, for example "
+        "how their revenue, profit or debt changed between FY2024 and FY2026."
+    ),
+    "unsupported_condition": (
+        "I can't filter on a negated condition such as 'did not increase'. Ask the positive form "
+        "instead (for example 'which companies reduced debt?'), or ask for the change and read "
+        "the table."
+    ),
+    "router_unavailable": (
+        "I couldn't interpret that question right now. Try rephrasing it with a company, a "
+        "metric (revenue, profit after tax, total debt, total assets or cash) and a fiscal year."
     ),
 }
 FALLBACK_REFUSAL = (

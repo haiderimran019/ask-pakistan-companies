@@ -54,11 +54,27 @@ class FactsPlan(_Plan):
 
 
 class RankPlan(_Plan):
+    """Rank companies by a metric's value in `year`, or by its change from `from_year` to
+    `year` (absolute or percent). `companies` limits the ranking to the ones named."""
+
     kind: Literal["rank"] = "rank"
     metric: Metric
     year: Year = LATEST_YEAR
     order: Literal["desc", "asc"] = "desc"
     limit: int = Field(default=1, ge=1, le=10)  # how many to name in the answer text
+    companies: list[str] = Field(default_factory=list, max_length=10)  # empty = all
+    measure: Literal["value", "change", "pct_change"] = "value"
+    from_year: Year | None = None
+
+    _tickers = field_validator("companies")(_check_tickers)
+
+    @model_validator(mode="after")
+    def _years(self) -> RankPlan:
+        if self.measure == "value" and self.from_year is not None:
+            raise ValueError("from_year only applies when ranking a change")
+        if self.measure != "value" and (self.from_year is None or self.from_year >= self.year):
+            raise ValueError("ranking a change needs from_year before year")
+        return self
 
 
 class ChangePlan(_Plan):
@@ -121,7 +137,8 @@ def plan_scope(plan) -> tuple[list[str], list[str], list[int]]:
         case FactsPlan():
             return companies, list(plan.metrics), list(plan.years or YEARS)
         case RankPlan():
-            return list(tickers()), [plan.metric], [plan.year]
+            years = [plan.year] if plan.from_year is None else [plan.from_year, plan.year]
+            return companies, [plan.metric], years
         case ChangePlan():
             return companies, [plan.metric], [plan.from_year, plan.to_year]
         case FilterPlan():

@@ -95,12 +95,30 @@ def run(plan, facts: list[Fact]) -> Result:
             res.cells = [
                 _cell(idx, t, m, y) for t in companies for m in metrics for y in sorted(years)
             ]
-        case RankPlan():
+        case RankPlan() if plan.measure == "value":
             cells = [_cell(idx, t, plan.metric, plan.year) for t in companies]
             have = [c for c in cells if c.value is not None]
             sign = -1 if plan.order == "desc" else 1  # ties break alphabetically
             have.sort(key=lambda c: (sign * c.value, c.ticker))
             res.ranking = have + [c for c in cells if c.value is None]
+        case RankPlan():
+            rows = [
+                ChangeRow(
+                    t,
+                    plan.metric,
+                    _cell(idx, t, plan.metric, plan.from_year),
+                    _cell(idx, t, plan.metric, plan.year),
+                )
+                for t in companies
+            ]
+
+            def score(r: ChangeRow) -> Decimal | None:
+                return r.delta if plan.measure == "change" else r.pct
+
+            have = [r for r in rows if score(r) is not None]
+            sign = -1 if plan.order == "desc" else 1
+            have.sort(key=lambda r: (sign * score(r), r.ticker))
+            res.changes = have + [r for r in rows if score(r) is None]
         case ChangePlan():
             res.changes = [
                 ChangeRow(

@@ -135,3 +135,45 @@ def test_equal_values_are_not_an_increase():
     )
     res = run(plan, [fact("LUCK", "cash", 2025, "3"), fact("LUCK", "cash", 2026, "3")])
     assert res.matches == [] and res.undetermined == []
+
+
+def test_rank_by_change_and_percent_within_named_companies():
+    facts = [
+        fact("KOHC", "revenue", 2025, "100"),
+        fact("KOHC", "revenue", 2026, "150"),  # +50, +50%
+        fact("LUCK", "revenue", 2025, "1000"),
+        fact("LUCK", "revenue", 2026, "1100"),  # +100, +10%
+        fact("MLCF", "revenue", 2025, "10"),
+        fact("MLCF", "revenue", 2026, "999"),  # not named
+    ]
+    by_delta = run(
+        RankPlan(
+            metric="revenue",
+            year=2026,
+            from_year=2025,
+            measure="change",
+            companies=["KOHC", "LUCK"],
+        ),
+        facts,
+    )
+    assert [r.ticker for r in by_delta.changes] == ["LUCK", "KOHC"]
+    by_pct = run(
+        RankPlan(
+            metric="revenue",
+            year=2026,
+            from_year=2025,
+            measure="pct_change",
+            companies=["KOHC", "LUCK"],
+        ),
+        facts,
+    )
+    assert [r.ticker for r in by_pct.changes] == ["KOHC", "LUCK"]
+
+
+def test_rank_change_needs_from_year_before_year():
+    with pytest.raises(ValidationError):
+        RankPlan(metric="revenue", year=2026, measure="change")
+    with pytest.raises(ValidationError):
+        RankPlan(metric="revenue", year=2025, from_year=2026, measure="change")
+    with pytest.raises(ValidationError):
+        RankPlan(metric="revenue", year=2026, from_year=2025)  # value ranking has no from_year

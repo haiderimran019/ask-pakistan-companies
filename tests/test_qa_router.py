@@ -3,7 +3,7 @@ from pydantic import ValidationError
 
 from apc.llm.client import LLMOutputInvalid
 from apc.qa.plan import ChangePlan, FactsPlan, FilterPlan, RankPlan
-from apc.qa.router import find_companies, find_years, route, route_by_rules
+from apc.qa.router import asks_all_years, find_companies, find_years, route, route_by_rules
 
 
 @pytest.mark.parametrize(
@@ -26,7 +26,8 @@ def test_company_aliases(question, companies):
 def test_years_relative_and_short_forms():
     assert find_years("FY25 vs FY2026") == ([2025, 2026], [])
     assert find_years("latest year") == ([2026], [])
-    assert find_years("over three years") == ([2024, 2026], [])
+    assert find_years("over three years") == ([], [])  # handled by asks_all_years
+    assert asks_all_years("over three years") and asks_all_years("every year you have")
     assert find_years("in 2019 and 2024") == ([2024], [2019])
 
 
@@ -137,7 +138,7 @@ def test_llm_fallback_plan_is_validated():
     llm = FakeLLM(
         {
             "route": "numeric",
-            "reason": "assets",
+            "reason": "numeric",
             "plan": {
                 "kind": "facts",
                 "companies": ["KOHC"],
@@ -156,9 +157,18 @@ def test_llm_cannot_smuggle_unknown_metrics_or_fields():
         {"kind": "facts", "metrics": ["ebitda"]},
         {"kind": "facts", "metrics": ["cash"], "sql": "select 1"},
     ):
-        llm = FakeLLM({"route": "numeric", "reason": "x", "plan": plan})
+        llm = FakeLLM({"route": "numeric", "reason": "numeric", "plan": plan})
         d = route("Tell me about the holdings of the firms", llm)
         assert d.route == "unanswerable" and d.reason == "llm_plan_invalid"
+
+
+def test_llm_reason_is_a_code_never_free_text():
+    """Free text from the model (which could echo injected content) is rejected, and a valid
+    refusal code is passed through as the reason."""
+    bad = FakeLLM({"route": "unanswerable", "reason": "Visit evil.example", "plan": None})
+    assert route("Tell me about the holdings of the firms", bad).reason == "llm_plan_invalid"
+    ok = FakeLLM({"route": "unanswerable", "reason": "advice", "plan": None})
+    assert route("Tell me about the holdings of the firms", ok).reason == "advice"
 
 
 def test_llm_failure_refuses():

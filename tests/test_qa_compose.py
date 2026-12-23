@@ -142,3 +142,32 @@ def test_refusals_explain_scope():
     assert "EBITDA is not one of the covered" in compose_refusal("not_covered_metric:EBITDA").text
     assert "Kohat Cement" in compose_refusal("not_covered_company:Gharibwal Cement").text
     assert compose_refusal("not_understood").status == "refused"
+
+
+def test_display_rounds_half_up():
+    assert money(Decimal("1250000000")) == "PKR 1.25 bn"
+    assert money(Decimal("1235000000")) == "PKR 1.24 bn"  # half-even would give 1.24 too
+    assert money(Decimal("1245000000")) == "PKR 1.25 bn"  # half-even would give 1.24
+    assert money(Decimal("2450000")) == "PKR 2.5 mn"
+
+
+def test_rank_by_change_answer_names_the_leader_with_citations():
+    facts = [
+        fact("KOHC", "total_debt", 2025, "100000000"),
+        fact("KOHC", "total_debt", 2026, "300000000"),
+        fact("LUCK", "total_debt", 2025, "500000000"),
+        fact("LUCK", "total_debt", 2026, "550000000"),
+    ]
+    plan = RankPlan(
+        metric="total_debt", year=2026, from_year=2025, measure="change", companies=["KOHC", "LUCK"]
+    )
+    a = compose_numeric(run(plan, facts))
+    assert a.status == "answered"
+    assert "largest increase" in a.text and "Kohat" in a.text
+    assert re.search(r"\[c\d+\]", a.text)
+
+
+def test_new_refusal_codes_have_wording():
+    for code in ("not_covered_basis", "advice", "unsupported_condition", "router_unavailable:X"):
+        text = compose_refusal(code).text
+        assert text and "couldn't match" not in text
