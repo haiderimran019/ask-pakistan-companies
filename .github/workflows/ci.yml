@@ -61,6 +61,10 @@ jobs:
         env:
           CI: "true"
         run: uv run pytest -q -m integration
+      - name: Migrate and dbt build (models compile, data tests run)
+        run: |
+          uv run apc db-upgrade
+          scripts/dbt.sh build
       - name: Stack logs on failure
         if: failure()
         run: docker compose logs --no-color | tail -200

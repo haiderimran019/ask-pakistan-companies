@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: fct_financial_fact
+    description: >
+      One row per company, fiscal year, metric and basis. The value is the figure printed
+      in that fiscal year's own annual report (ADR-0003); a different figure printed as the
+      comparative in the next year's report appears as restated_value_pkr. Debt components
+      may span several printed rows and are summed; total_debt is the sum of all four
+      components (ADR-0004). Only rows with is_answerable = true may be used in answers.
+    columns:
+      - name: company_id
+        tests: [not_null, {relationships: {arguments: {to: ref('dim_company'), field: company_id}}}]
+      - name: fiscal_year
+        tests: [not_null]
+      - name: metric_code
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_metric'), field: metric_code}}
+      - name: basis
+        description: Only the unconsolidated basis is modelled; mixing bases is an error.
+        tests: [not_null, {accepted_values: {arguments: {values: ['unconsolidated']}}}]
+      - name: value_pkr
+        description: Value in Pakistani rupees (unit scale already applied).
+        tests: [not_null]
+      - name: citations
+        description: Every printed cell behind the value, with page and bounding box.
+        tests: [not_null]
+      - name: is_answerable
+        description: True only when every line behind the value passed validation.
+        tests: [not_null]
+
+  - name: fct_fact_line
+    description: Every printed cell (current-year column of each year's own report).
+    columns:
+      - name: candidate_id
+        tests: [unique, not_null]
+      - name: page_no
+        tests: [not_null]
+
+  - name: dim_company
+    columns:
+      - name: company_id
+        tests: [unique, not_null]
+      - name: ticker
+        tests: [unique, not_null]
+
+  - name: dim_metric
+    columns:
+      - name: metric_code
+        tests: [unique, not_null]
+
+  - name: dim_document
+    columns:
+      - name: document_id
+        tests: [unique, not_null]
+      - name: sha256
+        tests: [unique, not_null]
+
+  - name: mart_qa_facts
+    description: The view the question-answering API reads through a read-only role.
