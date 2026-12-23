@@ -90,3 +90,30 @@ def test_read_endpoints_and_document_ids():
         assert c.get("/api/documents/../../etc/passwd/pdf").status_code == 404
         unknown = "00000000-0000-0000-0000-000000000000"
         assert c.get(f"/api/documents/{unknown}/pdf").status_code == 404
+
+
+def test_evaluation_summary_reads_only_rates(tmp_path):
+    import json as _json
+
+    from apc.api.service import evaluation_summary
+
+    assert evaluation_summary("dev", tmp_path) is None
+    report = {
+        "run_at": "t",
+        "git_sha": "abc",
+        "gold": {"labelled": 0, "target_facts": 90},
+        "facts": {
+            "coverage": {"value": 0.5, "hits": 45, "total": 90},
+            "errors": [{"ticker": "KOHC"}],
+        },
+        "answers": {
+            "questions": 28,
+            "route_accuracy": {"value": 1.0, "hits": 28, "total": 28},
+            "by_question": [{"id": "Q01"}],
+        },
+    }
+    (tmp_path / "baseline-dev.json").write_text(_json.dumps(report))
+    s = evaluation_summary("dev", tmp_path)
+    assert s["coverage"] == {"value": 0.5, "hits": 45, "total": 90}
+    assert s["answer_accuracy"] == {"value": None, "hits": None, "total": None}
+    assert "errors" not in s and "by_question" not in s

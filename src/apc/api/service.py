@@ -3,11 +3,13 @@ read-only apc_reader role; only the query log and LLM ledger are written, throug
 
 from __future__ import annotations
 
+import json
 import logging
 import threading
 import time
 from dataclasses import dataclass, field
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
 import psycopg
@@ -290,7 +292,46 @@ class QAService:
                 "refused": queries["refused"],
                 "errors": queries["errors"],
             },
+            "evaluation": {split: evaluation_summary(split) for split in ("dev", "heldout")},
         }
+
+
+_EVAL_KEYS = {
+    "facts": ("coverage", "extraction_accuracy", "citation_correctness"),
+    "answers": (
+        "route_accuracy",
+        "plan_accuracy",
+        "answer_accuracy",
+        "refusal_accuracy",
+        "false_refusal_rate",
+    ),
+}
+
+
+def evaluation_summary(split: str, results_dir: Path | None = None) -> dict[str, Any] | None:
+    """The committed baseline for a split, reduced to rates and counts. None if not run."""
+    from apc.evaluation.gold import RESULTS_DIR
+
+    path = (results_dir or RESULTS_DIR) / f"baseline-{split}.json"
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    out: dict[str, Any] = {
+        "run_at": report.get("run_at"),
+        "git_sha": report.get("git_sha"),
+        "gold_labelled": report.get("gold", {}).get("labelled"),
+        "gold_target": report.get("gold", {}).get("target_facts"),
+        "questions": report.get("answers", {}).get("questions"),
+        "pending_gold": report.get("answers", {}).get("answer_unscorable_pending_gold"),
+        "latency_ms": report.get("answers", {}).get("latency_ms"),
+        "cost_usd": report.get("answers", {}).get("cost_usd"),
+    }
+    for section, keys in _EVAL_KEYS.items():
+        for k in keys:
+            rate = report.get(section, {}).get(k) or {}
+            out[k] = {key: rate.get(key) for key in ("value", "hits", "total")}
+    return out
 
 
 def _num(v) -> float | None:
