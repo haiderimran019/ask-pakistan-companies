@@ -85,11 +85,18 @@ def quarantine(
 
 
 def resolve_quarantine(
-    conn: psycopg.Connection, *, stage: str, subject: str, resolution: str
+    conn: psycopg.Connection,
+    *,
+    stage: str,
+    subject: str,
+    resolution: str,
+    reason_code: str | None = None,
 ) -> int:
+    """Close open quarantine rows for a subject (only `reason_code`'s row, if given)."""
     cur = conn.execute(
         """UPDATE ops.quarantine SET resolved_at = now(), resolution = %s
-            WHERE stage = %s AND subject = %s AND resolved_at IS NULL""",
-        (resolution, stage, subject),
+            WHERE stage = %s AND subject = %s AND resolved_at IS NULL
+              AND (%s::text IS NULL OR reason_code = %s::text)""",
+        (resolution, stage, subject, reason_code, reason_code),
     )
     return cur.rowcount
