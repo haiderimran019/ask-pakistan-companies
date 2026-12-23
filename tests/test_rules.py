@@ -170,3 +170,33 @@ def test_non_matches(label):
     for section in ("current_liabilities", "non_current_liabilities", "current_assets"):
         row = Row(1, 1, 0, label, None, section, {}, None, 0)
         assert not [r.rule_id for r in RULES if r.matches(row)], (label, section)
+
+
+UNLABELLED_TOTALS = [
+    ("ASSETS", "", "", ""),
+    ("Non current assets", "", "", ""),
+    ("Property, plant and equipment", "14", "60,000", "55,000"),
+    ("Long term deposits", "17", "1,000", "900"),
+    ("", "", "61,000", "55,900"),
+    ("Current assets", "", "", ""),
+    ("Stock-in-trade", "21", "4,000", "3,000"),
+    ("Cash and bank balances", "25", "1,234", "987"),
+    ("", "", "5,234", "3,987"),
+    ("", "", "66,234", "59,887"),
+]
+
+
+def test_unlabelled_grand_total_is_total_assets_when_the_sum_checks():
+    bs = [r for r in BS_ROWS if r[0] != "TOTAL ASSETS"][7:] + UNLABELLED_TOTALS
+    r = apply_rules(statements(bs_rows=bs), 2026, 6)
+    ta = {c.column_role: c for c in r.candidates if c.metric_code == "total_assets"}
+    assert ta["current"].raw_text == "66,234" and ta["prior"].raw_text == "59,887"
+    assert ta["current"].method == "rule:total_assets.grand_total"
+    assert "total_assets" not in r.missing
+
+
+def test_unlabelled_row_that_does_not_add_up_is_not_total_assets():
+    rows = [*UNLABELLED_TOTALS[:-1], ("", "", "66,235", "59,887")]  # off by one
+    bs = [r for r in BS_ROWS if r[0] != "TOTAL ASSETS"][7:] + rows
+    r = apply_rules(statements(bs_rows=bs), 2026, 6)
+    assert "total_assets" in r.missing

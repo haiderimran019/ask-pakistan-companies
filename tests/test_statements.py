@@ -80,3 +80,46 @@ def test_untitled_equity_and_liabilities_page_continues_balance_sheet():
     cont = statement_page(41, "", cont_rows)
     sections = find_statements([first, cont], 2026)
     assert (sections[0].page_start, sections[0].page_end) == (40, 41)
+
+
+def test_plain_rupees_over_the_columns_is_scale_one():
+    p = statement_page(72, "UNCONSOLIDATED STATEMENT OF FINANCIAL POSITION", ROWS, unit="Rupees")
+    p.words.extend(line(112, (480, "Rupees")))  # "Note Rupees Rupees" under the years
+    assert classify_page(p, 2026).unit_scale == 1
+
+
+def test_unit_read_from_header_not_from_a_footnote():
+    p = statement_page(72, "STATEMENT OF FINANCIAL POSITION", ROWS, unit="(Rupees)")
+    p.words.extend(line(700, (60, "Figures in the notes are in Rupees in thousand")))
+    assert classify_page(p, 2026).unit_scale == 1
+
+
+def test_title_year_does_not_end_the_header_before_the_unit():
+    # "For the year ended June 30, 2026" sits above the column header; the unit line is
+    # below the "2026 2025" line and must still be read.
+    p = statement_page(74, "STATEMENT OF PROFIT OR LOSS", ROWS, unit="(Rupees in '000)")
+    p.words.extend(line(85, (200, "For the year ended June 30, 2026")))
+    assert classify_page(p, 2026).unit_scale == 1000
+
+
+def test_stray_balance_sheet_table_loses_to_the_one_next_to_profit_or_loss():
+    pages = [
+        statement_page(14, "Requirements Information Balance Sheet", ROWS),
+        statement_page(72, "STATEMENT OF FINANCIAL POSITION", ROWS),
+        statement_page(74, "STATEMENT OF PROFIT OR LOSS", ROWS),
+        statement_page(77, "STATEMENT OF CASH FLOWS", ROWS),
+    ]
+    primary = primary_sections(find_statements(pages, 2026))
+    assert primary[StatementType.BALANCE_SHEET].page_start == 72
+    assert primary[StatementType.CASH_FLOW].page_start == 77
+
+
+def test_untitled_assets_page_continues_balance_sheet():
+    first = statement_page(
+        72, "STATEMENT OF FINANCIAL POSITION", [("EQUITY AND LIABILITIES", "", "", ""), *ROWS]
+    )
+    assets = statement_page(
+        73, "", [("ASSETS", "", "", ""), ("Non current assets", "", "", ""), *ROWS]
+    )
+    sections = find_statements([first, assets], 2026)
+    assert (sections[0].page_start, sections[0].page_end) == (72, 73)

@@ -97,6 +97,25 @@ def _numeric_count(words: Iterable[Word]) -> int:
     return sum(1 for w in words if parse_number(w.text) is not None and len(w.text) >= 3)
 
 
+def header_text(page: ParsedPage, fiscal_year: int) -> str:
+    """Text from the top of the page down to just below the year header line.
+
+    The unit ("Rupees in '000", or a plain "Rupees" under each year) is printed there; reading
+    only this region keeps a footnote or a note reference to "thousand" from changing it.
+    """
+
+    def tops(year: int) -> list[float]:
+        return [w.top for w in page.words if w.text.strip("()*") == str(year)]
+
+    prior = tops(fiscal_year - 1)
+    # The column header is the line holding both years ("2026   2025"); a title such as
+    # "For the year ended June 30, 2026" holds only one.
+    header = [t for t in tops(fiscal_year) if any(abs(t - p) < 3 for p in prior)]
+    anchor = min(header) if header else None
+    limit = anchor + 30 if anchor is not None else page.height * HEADING_FRACTION
+    return words_to_text([w for w in page.words if w.top <= limit])
+
+
 def classify_page(page: ParsedPage, fiscal_year: int) -> StatementPage | None:
     heading = heading_text(page)
     h = re.sub(r"\s+", " ", heading.lower())
@@ -115,7 +134,7 @@ def classify_page(page: ParsedPage, fiscal_year: int) -> StatementPage | None:
         page.page_no,
         stype,
         _basis(heading),
-        detect_unit_scale(page.text),
+        detect_unit_scale(header_text(page, fiscal_year)),
         heading.strip(),
         round(confidence, 2),
     )
@@ -161,24 +180,32 @@ def find_statements(pages: list[ParsedPage], fiscal_year: int) -> list[Statement
                     sp.confidence,
                 )
             )
-    # Untitled continuation pages of a balance sheet.
+    # Untitled continuation pages of a balance sheet: the year header is repeated and the
+    # page carries the other half of the statement (assets, or equity and liabilities).
     out = []
     for s in sections:
         end = s.page_end
         nxt = by_no.get(end + 1)
+        unit = s.unit_scale
         if (
             s.statement_type == StatementType.BALANCE_SHEET
             and nxt is not None
             and not any(x.page_no == end + 1 for x in found)
             and _numeric_count(nxt.words) >= MIN_NUMBERS
+            and any(w.text.strip("()*") == str(fiscal_year) for w in nxt.words)
             and re.search(
-                r"equity and liabilities|total liabilities|share capital", nxt.text.lower()
+                r"equity and liabilities|total liabilities|share capital|\b(non[- ]?current |"
+                r"current )?assets\b",
+                nxt.text.lower(),
             )
         ):
             end += 1
+            nxt_unit = detect_unit_scale(header_text(nxt, fiscal_year))
+            if unit is None:
+                unit = nxt_unit
         out.append(
             StatementSection(
-                s.statement_type, s.basis, s.page_start, end, s.unit_scale, s.heading, s.confidence
+                s.statement_type, s.basis, s.page_start, end, unit, s.heading, s.confidence
             )
         )
     return out
@@ -187,12 +214,40 @@ def find_statements(pages: list[ParsedPage], fiscal_year: int) -> list[Statement
 def primary_sections(
     sections: list[StatementSection], basis: Basis = Basis.UNCONSOLIDATED
 ) -> dict[StatementType, StatementSection]:
-    """Pick one section per statement type for the basis (highest confidence, earliest)."""
-    best: dict[StatementType, StatementSection] = {}
-    for s in sections:
-        if s.basis != basis:
-            continue
-        cur = best.get(s.statement_type)
-        if cur is None or s.confidence > cur.confidence:
-            best[s.statement_type] = s
-    return best
+    """Pick one section per statement type for the basis.
+
+    Primary statements are printed together (financial position, profit or loss, other
+    comprehensive income, changes in equity, cash flows), while a stray table titled
+    "Balance sheet" can appear anywhere. So the profit or loss statement is chosen first
+    (highest confidence, then earliest), and the balance sheet and cash flow statement are
+    the ones nearest to it, before and after it respectively.
+    """
+    mine = [s for s in sections if s.basis == basis]
+
+    def best_of(cands: list[StatementSection]) -> StatementSection | None:
+        return max(cands, key=lambda s: (s.confidence, -s.page_start), default=None)
+
+    def of(t: StatementType) -> list[StatementSection]:
+        return [s for s in mine if s.statement_type is t]
+
+    out: dict[StatementType, StatementSection] = {}
+    pl = best_of(of(StatementType.PROFIT_OR_LOSS))
+    if pl is None:
+        for t in (StatementType.BALANCE_SHEET, StatementType.CASH_FLOW):
+            if (b := best_of(of(t))) is not None:
+                out[t] = b
+        return out
+    out[StatementType.PROFIT_OR_LOSS] = pl
+    before = [s for s in of(StatementType.BALANCE_SHEET) if s.page_start < pl.page_start]
+    bs = max(before, key=lambda s: (s.page_start, s.confidence), default=None) or best_of(
+        of(StatementType.BALANCE_SHEET)
+    )
+    if bs is not None:
+        out[StatementType.BALANCE_SHEET] = bs
+    after = [s for s in of(StatementType.CASH_FLOW) if s.page_start > pl.page_start]
+    cf = min(after, key=lambda s: (s.page_start, -s.confidence), default=None) or best_of(
+        of(StatementType.CASH_FLOW)
+    )
+    if cf is not None:
+        out[StatementType.CASH_FLOW] = cf
+    return out

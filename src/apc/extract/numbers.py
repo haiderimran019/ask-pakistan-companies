@@ -63,7 +63,9 @@ _UNIT_PATTERNS: list[tuple[re.Pattern[str], int]] = [
         ),
         1_000,
     ),
-    (re.compile(r"\(\s*(rupees|rs\.?|pkr)\s*\)|^\s*(rupees|rs\.?|pkr)\s*$", re.I | re.M), 1),
+    # Plain rupees: "Rupees" alone, "(Rupees)", or "Note Rupees Rupees" over the columns.
+    # Only safe because callers pass the table header, not the whole page.
+    (re.compile(r"(?<![a-z])(rupees|rs\.|pkr)(?![a-z])", re.I), 1),
 ]
 
 

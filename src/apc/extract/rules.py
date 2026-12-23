@@ -239,6 +239,40 @@ class RuleResult:
     missing: list[str]  # headline metrics with no rule match: LLM fallback goes here
 
 
+ASSET_SECTIONS = frozenset({"assets", "non_current_assets", "current_assets"})
+EQUITY_LIABILITY_SECTIONS = frozenset(
+    {
+        "equity_and_liabilities",
+        "equity",
+        "non_current_liabilities",
+        "current_liabilities",
+        "contingencies",
+    }
+)
+GRAND_TOTAL_RULE = Rule("total_assets.grand_total", "total_assets", BS, r"^$")
+
+
+def grand_total(rows: list[Row], sections: frozenset[str]) -> Row | None:
+    """The unlabelled grand total of one side of a balance sheet, verified by arithmetic.
+
+    Many reports print the side totals without a label. A row qualifies only if it has no
+    label and, in both year columns, equals exactly the sum of the unlabelled subtotals
+    above it on the same side (at least two of them).
+    """
+    subtotals = [r for r in rows if r.section in sections and not r.label and r.cells]
+    for i, cand in enumerate(subtotals):
+        prev = subtotals[:i]
+        if len(prev) < 2 or set(cand.cells) != {"current", "prior"}:
+            continue
+        if all(
+            all(role in p.cells for p in prev)
+            and sum(p.cells[role].value for p in prev) == cand.cells[role].value
+            for role in ("current", "prior")
+        ):
+            return cand
+    return None
+
+
 def apply_rules(
     statements: dict[StatementType, StatementRows], fiscal_year: int, fy_end_month: int
 ) -> RuleResult:
@@ -260,6 +294,16 @@ def apply_rules(
                     candidates.extend(cands)
                     found = bool(cands)
                     break
+        if not found and metric == "total_assets" and st is not None:
+            row = grand_total(st.rows(), ASSET_SECTIONS)
+            if row is not None:
+                cands = _candidates_for_row(
+                    row, GRAND_TOTAL_RULE, st, fiscal_year, fy_end_month, 0.9
+                )
+                for c in cands:  # verified by arithmetic, so not flagged for review
+                    c.raw_label = "(unlabelled total of assets = sum of asset subtotals)"
+                candidates.extend(cands)
+                found = bool(cands)
         if not found:
             missing.append(metric)
     bs = statements.get(BS)
