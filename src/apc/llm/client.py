@@ -179,6 +179,9 @@ class OpenAICompatibleClient:
             daily_cap_usd=s.daily_spend_cap_usd,
         )
 
+    def close(self) -> None:
+        self._http.close()
+
     def cost(self, tokens_in: int, tokens_out: int) -> Decimal:
         return (tokens_in * self.price_in + tokens_out * self.price_out) / Decimal(1_000_000)
 

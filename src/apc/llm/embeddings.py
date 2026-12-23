@@ -59,6 +59,9 @@ class EmbeddingClient:
             timeout_seconds=s.embedding_timeout_seconds,
         )
 
+    def close(self) -> None:
+        self._http.close()
+
     def cost(self, tokens: int) -> Decimal:
         return tokens * self.price / Decimal(1_000_000)
 
