@@ -27,6 +27,20 @@ def normalise_question(raw: str, max_chars: int) -> str:
     return q
 
 
+def client_ip(peer: str | None, forwarded_for: str | None, trusted: list[str]) -> str:
+    """The address to rate-limit. Only when the direct peer is a trusted proxy is
+    X-Forwarded-For read, and then the right-most address that is not itself a trusted proxy
+    (addresses to its left were supplied by the client and could be anything)."""
+    peer = peer or "unknown"
+    if peer not in trusted or not forwarded_for:
+        return peer
+    hops = [h.strip() for h in forwarded_for.split(",") if h.strip()]
+    for hop in reversed(hops):
+        if hop not in trusted:
+            return hop
+    return peer
+
+
 def client_hash(ip: str, salt: str) -> str:
     """Store a salted hash, never the raw IP address."""
     return hashlib.sha256(f"{salt}:{ip}".encode()).hexdigest()[:16]

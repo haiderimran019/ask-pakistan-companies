@@ -15,7 +15,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from apc.api.limits import QuestionRejected, RateLimiter, client_hash, normalise_question
+from apc.api.limits import (
+    QuestionRejected,
+    RateLimiter,
+    client_hash,
+    client_ip,
+    normalise_question,
+)
 from apc.api.service import QAService
 from apc.config import Settings, get_settings
 from apc.qa.compose import Answer
@@ -66,7 +72,11 @@ def create_app(settings: Settings | None = None, service: QAService | None = Non
         return response
 
     def _client(request: Request) -> str:
-        ip = request.client.host if request.client else "unknown"
+        ip = client_ip(
+            request.client.host if request.client else None,
+            request.headers.get("x-forwarded-for"),
+            s.api_trusted_proxies,
+        )
         return client_hash(ip, request.app.state.salt)
 
     @app.post("/api/ask", response_model=AskResponse)

@@ -117,3 +117,15 @@ def test_evaluation_summary_reads_only_rates(tmp_path):
     assert s["coverage"] == {"value": 0.5, "hits": 45, "total": 90}
     assert s["answer_accuracy"] == {"value": None, "hits": None, "total": None}
     assert "errors" not in s and "by_question" not in s
+
+
+def test_forwarded_for_only_believed_from_trusted_proxies():
+    from apc.api.limits import client_ip
+
+    proxy = ["10.0.0.5"]
+    assert client_ip("203.0.113.9", "1.2.3.4", proxy) == "203.0.113.9"  # untrusted peer
+    assert client_ip("10.0.0.5", "198.51.100.7", proxy) == "198.51.100.7"
+    # a client-supplied hop on the left can't choose the bucket
+    assert client_ip("10.0.0.5", "6.6.6.6, 198.51.100.7", proxy) == "198.51.100.7"
+    assert client_ip("10.0.0.5", None, proxy) == "10.0.0.5"
+    assert client_ip(None, "1.2.3.4", []) == "unknown"

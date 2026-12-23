@@ -75,6 +75,11 @@ class Settings(BaseSettings):
     api_rate_burst: int = Field(default=5, ge=1)
     api_request_timeout_seconds: float = Field(default=60.0, gt=0)
     api_cors_origins: list[str] = ["http://localhost:3000"]
+    # Proxies whose X-Forwarded-For is believed. Empty = trust none, so a client can't pick
+    # its own rate-limit bucket by sending the header. Only list a proxy that overwrites the
+    # header (e.g. nginx `proxy_set_header X-Forwarded-For $remote_addr`). Not the Next.js
+    # server: it passes a client-sent X-Forwarded-For through unchanged.
+    api_trusted_proxies: list[str] = []
     narrative_top_k: int = Field(default=6, ge=1, le=20)
 
     # Paths
