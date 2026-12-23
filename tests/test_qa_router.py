@@ -1,5 +1,7 @@
 import pytest
+from pydantic import ValidationError
 
+from apc.llm.client import LLMOutputInvalid
 from apc.qa.plan import ChangePlan, FactsPlan, FilterPlan, RankPlan
 from apc.qa.router import find_companies, find_years, route, route_by_rules
 
@@ -120,11 +122,15 @@ class FakeLLM:
     def __init__(self, reply):
         self.reply, self.calls = reply, []
 
-    def complete_json(self, **kw):
+    def complete_json(self, *, schema, **kw):
+        """Behaves like the real client: returns a validated `schema` instance."""
         self.calls.append(kw)
         if isinstance(self.reply, Exception):
             raise self.reply
-        return self.reply
+        try:
+            return schema.model_validate(self.reply)
+        except ValidationError as e:
+            raise LLMOutputInvalid(str(e)) from e
 
 
 def test_llm_fallback_plan_is_validated():
