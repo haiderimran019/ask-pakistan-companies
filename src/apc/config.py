@@ -83,25 +83,35 @@ class Settings(BaseSettings):
 
     @property
     def database_url(self) -> str:
-        """SQLAlchemy URL (used by Alembic)."""
-        pw = self.postgres_password.get_secret_value()
-        return (
-            f"postgresql+psycopg://{self.postgres_user}:{pw}@"
-            f"{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+        """SQLAlchemy URL (used by Alembic). Built with URL.create so a password containing
+        '@', '/', ':' or '%' is escaped instead of corrupting the URL."""
+        from sqlalchemy.engine import URL
+
+        url = URL.create(
+            "postgresql+psycopg",
+            username=self.postgres_user,
+            password=self.postgres_password.get_secret_value(),
+            host=self.postgres_host,
+            port=self.postgres_port,
+            database=self.postgres_db,
         )
+        return url.render_as_string(hide_password=False)
 
     @property
     def psycopg_conninfo(self) -> str:
-        pw = self.postgres_password.get_secret_value()
-        return (
-            f"host={self.postgres_host} port={self.postgres_port} dbname={self.postgres_db} "
-            f"user={self.postgres_user} password={pw}"
-        )
+        return self.role_conninfo(self.postgres_user, self.postgres_password)
 
     def role_conninfo(self, user: str, password: SecretStr) -> str:
-        return (
-            f"host={self.postgres_host} port={self.postgres_port} dbname={self.postgres_db} "
-            f"user={user} password={password.get_secret_value()}"
+        """libpq conninfo, quoted by psycopg so spaces, quotes or backslashes in a value
+        can't inject extra parameters."""
+        from psycopg.conninfo import make_conninfo
+
+        return make_conninfo(
+            host=self.postgres_host,
+            port=self.postgres_port,
+            dbname=self.postgres_db,
+            user=user,
+            password=password.get_secret_value(),
         )
 
     @property

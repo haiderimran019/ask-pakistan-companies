@@ -106,8 +106,10 @@ API_ROLES = ("apc_reader", "apc_api")
 
 
 def set_role_passwords(conn: psycopg.Connection, passwords: dict[str, str]) -> list[str]:
-    """Enable login for the API roles created by migration 0008. Roles without a configured
-    password stay NOLOGIN, so an unconfigured API can't connect at all."""
+    """Set login for the API roles created by migration 0008. A role whose password is not
+    configured is set NOLOGIN with no password, so removing a password from the settings
+    actually revokes access rather than leaving the old one working. Returns the roles that
+    can log in."""
     from psycopg import sql
 
     changed = []
@@ -115,6 +117,9 @@ def set_role_passwords(conn: psycopg.Connection, passwords: dict[str, str]) -> l
         if role not in API_ROLES:
             raise ValueError(f"not an API role: {role}")
         if not password:
+            conn.execute(
+                sql.SQL("ALTER ROLE {} NOLOGIN PASSWORD NULL").format(sql.Identifier(role))
+            )
             continue
         conn.execute(
             sql.SQL("ALTER ROLE {} LOGIN PASSWORD {}").format(
