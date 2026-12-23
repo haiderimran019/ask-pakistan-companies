@@ -63,3 +63,28 @@ def test_index_is_idempotent_and_searchable(conn, store, kohc_doc):
         (query,),
     ).fetchone()
     assert (top["chunk_index"], top["page_no"]) == (0, 2)
+
+
+def test_retrieval_runs_as_reader_with_filters(conn, store, kohc_doc):
+    from apc.qa.narrative import retrieve
+
+    _store_parsed(store, kohc_doc)
+    index_document(kohc_doc, conn=conn, store=store, embedder=FakeEmbedder())
+    conn.execute("DROP TABLE IF EXISTS analytics.dim_document")
+    conn.execute(
+        "CREATE TABLE analytics.dim_document AS SELECT d.document_id, c.ticker, d.fiscal_year, "
+        "d.source_url FROM ops.source_document d JOIN ops.company c USING (company_id)"
+    )
+
+    class QueryEmbedder(FakeEmbedder):
+        def embed_query(self, text):
+            return [1.0 if j == 0 else 0.0 for j in range(DIM)]
+
+    conn.execute("SET ROLE apc_reader")
+    try:
+        hits = retrieve(conn, QueryEmbedder(), "strategy", tickers=["KOHC"], years=[2026], k=3)
+        none = retrieve(conn, QueryEmbedder(), "strategy", tickers=["LUCK"], years=None, k=3)
+    finally:
+        conn.execute("RESET ROLE")
+    assert hits and hits[0].page_no == 2 and hits[0].pid == "p1" and hits[0].ticker == "KOHC"
+    assert none == []
