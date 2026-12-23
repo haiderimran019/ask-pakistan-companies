@@ -1,0 +1,59 @@
+.cite {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--citation-height);
+  margin: 0 var(--space-1) 0 0;
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  cursor: pointer;
+  vertical-align: baseline;
+}
+
+.cite:hover {
+  border-color: var(--accent);
+}
+
+.cite[aria-current="true"] {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.unlinked {
+  font-family: var(--font-mono);
+  font-size: var(--type-small-size);
+  color: var(--text-muted);
+}
+
+.full {
+  display: flex;
+  width: 100%;
+  min-height: var(--control-height);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  gap: var(--space-2);
+  text-align: left;
+  font-family: var(--font-sans);
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.full .id {
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+.full[aria-current="true"] {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.full[aria-current="true"] .id {
+  color: var(--accent);
+}
