@@ -39,7 +39,33 @@ COLUMNS = [
 ]
 
 
+LABEL_COLUMNS = COLUMNS[COLUMNS.index("value_as_printed") :]
+
+
+def sync_urls() -> None:
+    """Refresh source_url from the manifest (e.g. after a wrong URL was fixed). Only that
+    column changes; hand-entered label columns are copied through untouched."""
+    manifest = {(r.ticker, r.fiscal_year): r for r in load_manifest(ROOT / "data" / "manifest.csv")}
+    path = ROOT / "eval" / "gold" / "facts_gold.csv"
+    with path.open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    changed = 0
+    for r in rows:
+        url = manifest[(r["ticker"], int(r["fiscal_year"]))].source_url
+        if r["source_url"] != url:
+            r["source_url"] = url
+            changed += 1
+    with path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    print(f"updated source_url on {changed} rows; label columns untouched")
+
+
 def main() -> None:
+    if "--sync-urls" in sys.argv:
+        sync_urls()
+        return
     companies = load_companies(ROOT / "data" / "companies.csv")
     manifest = {(r.ticker, r.fiscal_year): r for r in load_manifest(ROOT / "data" / "manifest.csv")}
     tickers = sorted(companies)
