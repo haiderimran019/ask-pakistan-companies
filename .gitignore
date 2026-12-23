@@ -40,3 +40,6 @@ apps/web/out/
 .idea/
 .vscode/
 dbt/.user.yml
+
+# evaluation: per-run reports stay local; baselines and the held-out log are committed
+eval/results/runs/

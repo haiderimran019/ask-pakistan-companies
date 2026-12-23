@@ -80,6 +80,12 @@ def build_parser() -> argparse.ArgumentParser:
         d.add_argument("candidate_id", type=int)
         d.add_argument("--note", required=True, help="what you checked on the page")
         d.add_argument("--reviewer", default=None, help="defaults to the OS user name")
+    ev = sub.add_parser("eval", help="score facts and test questions (no predicted values shown)")
+    ev.add_argument("--split", choices=["dev", "heldout"], default="dev")
+    ev.add_argument("--final", action="store_true", help="required for the held-out split")
+    ev.add_argument("--again", metavar="REASON", help="re-run held-out; the reason is logged")
+    ev.add_argument("--save-baseline", action="store_true", help="also write baseline-<split>.json")
+    ev.add_argument("--no-llm", action="store_true", help="rules only (narrative questions fail)")
     return parser
 
 
@@ -123,6 +129,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "validate": _cmd_validate,
         "index": _cmd_index,
         "review": _cmd_review,
+        "eval": _cmd_eval,
     }[args.command]
     return handler(args)
 
@@ -410,3 +417,28 @@ def _cmd_review(args: argparse.Namespace) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def _cmd_eval(args: argparse.Namespace) -> int:
+    from apc.api.service import QAService
+    from apc.config import get_settings
+    from apc.evaluation.runner import HeldoutGuardError, run_eval, summary_lines
+
+    s = get_settings()
+    if args.no_llm:
+        s = s.model_copy(update={"llm_provider": "disabled"})
+    service = QAService.from_settings(s)
+    try:
+        report = run_eval(
+            args.split,
+            service=service,
+            settings=s,
+            final=args.final,
+            again=args.again,
+            save_baseline=args.save_baseline,
+        )
+    except HeldoutGuardError as e:
+        print(e, file=sys.stderr)
+        return EXIT_FAILED
+    print("\n".join(summary_lines(report)))
+    return EXIT_OK

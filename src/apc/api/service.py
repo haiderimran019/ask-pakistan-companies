@@ -136,6 +136,11 @@ class QAService:
         return psycopg.connect(self.s.reader_conninfo, row_factory=dict_row, connect_timeout=5)
 
     def ask(self, question: str, client: str | None = None) -> Answer:
+        return self.ask_measured(question, client)[0]
+
+    def ask_measured(self, question: str, client: str | None = None) -> tuple[Answer, int, Decimal]:
+        """Answer, latency in ms and LLM cost in USD for this one request (the evaluation
+        runner needs the per-question numbers; the API only needs the answer)."""
         start = time.monotonic()
         req = RequestLedger(self.ledger) if self.ledger else None
         error = None
@@ -152,6 +157,7 @@ class QAService:
             )
         latency = int((time.monotonic() - start) * 1000)
         calls = req.calls if req else []
+        cost = sum((c.cost_usd for c in calls), Decimal(0))
         if self.ledger:
             try:
                 self.ledger.log_query(
@@ -162,13 +168,13 @@ class QAService:
                     latency_ms=latency,
                     tokens_in=sum(c.tokens_in for c in calls),
                     tokens_out=sum(c.tokens_out for c in calls),
-                    cost_usd=sum((c.cost_usd for c in calls), Decimal(0)),
+                    cost_usd=cost,
                     client_hash=client,
                     error=error,
                 )
             except psycopg.Error:
                 log.exception("could not write query log")
-        return answer
+        return answer, latency, cost
 
     def _answer(self, question: str, req: RequestLedger | None) -> Answer:
         llm = self.llm_factory(req) if self.llm_factory else None
