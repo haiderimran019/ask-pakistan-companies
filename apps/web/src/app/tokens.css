@@ -1,0 +1,112 @@
+/*
+ * The single place for shared values. Components use these custom properties only;
+ * no colour, size or spacing literal belongs in a component stylesheet.
+ * Spacing base: 0.25rem. Sizes in rem so text follows the reader's own setting.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* spacing: multiples of the 0.25rem base */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* type roles: size / line height / weight */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --type-title-size: 1.75rem;
+  --type-title-line: 1.2;
+  --type-title-weight: 700;
+  --type-heading-size: 1.25rem;
+  --type-heading-line: 1.3;
+  --type-heading-weight: 650;
+  --type-subheading-size: 1rem;
+  --type-subheading-line: 1.4;
+  --type-subheading-weight: 650;
+  --type-body-size: 1rem;
+  --type-body-line: 1.55;
+  --type-body-weight: 400;
+  --type-lead-size: 1.125rem;
+  --type-lead-line: 1.55;
+  --type-small-size: 0.875rem;
+  --type-small-line: 1.45;
+  --type-label-weight: 600;
+
+  /* shape */
+  --radius: 0.375rem;
+  --border-width: 1px;
+  --focus-width: 3px;
+  --focus-offset: 0.25rem;
+  --rule-width: 3px;
+  --citation-height: 1.5rem;
+  --highlight-outline-width: 2px;
+  --result-min-height: var(--space-12);
+  --viewer-max-height: calc(100vh - var(--space-8));
+  --offscreen: -100%;
+  --layer-skip-link: 10;
+  --control-height: 2.75rem;
+  --content-max: 72rem;
+  --viewer-width: 34rem;
+  --measure: 48rem;
+  --card-min: 18rem;
+  --row-header-min: 10rem;
+  --disabled-opacity: 0.6;
+  --pulse-opacity: 0.5;
+  --pulse-duration: 1.2s;
+  --skeleton-mid: 80%;
+  --skeleton-short: 60%;
+
+  /* colour pairs: each foreground is meant for the surface named beside it */
+  --surface: #ffffff;
+  --surface-raised: #f6f7f9;
+  --surface-sunken: #eef0f3;
+  --text: #16181d;
+  --text-muted: #4a5260;
+  --border: #c9ced6;
+  --accent: #0b5cad;
+  --accent-text: #ffffff;
+  --accent-soft: #e3eefa;
+  --focus: #0b5cad;
+  --highlight: rgb(255 196 0 / 0.35);
+  --highlight-border: #b37a00;
+  --backdrop: rgb(0 0 0 / 0.5);
+
+  --status-answered-bg: #e4f4e8;
+  --status-answered-fg: #145a26;
+  --status-partial-bg: #fff2d6;
+  --status-partial-fg: #6b4800;
+  --status-refused-bg: #eceef1;
+  --status-refused-fg: #3a404a;
+  --status-error-bg: #fde7e7;
+  --status-error-fg: #8a1c1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #121418;
+    --surface-raised: #1b1e24;
+    --surface-sunken: #23272e;
+    --text: #eceff3;
+    --text-muted: #a9b1bd;
+    --border: #3a414c;
+    --accent: #7db7f0;
+    --accent-text: #0b1420;
+    --accent-soft: #1b2b3d;
+    --focus: #7db7f0;
+    --highlight: rgb(255 196 0 / 0.3);
+    --highlight-border: #ffcc4d;
+
+    --status-answered-bg: #15301d;
+    --status-answered-fg: #9ee0ae;
+    --status-partial-bg: #33280d;
+    --status-partial-fg: #f3d08a;
+    --status-refused-bg: #262a31;
+    --status-refused-fg: #c6ccd5;
+    --status-error-bg: #3a1717;
+    --status-error-fg: #f3a9a9;
+  }
+}
