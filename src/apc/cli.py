@@ -57,6 +57,24 @@ def build_parser() -> argparse.ArgumentParser:
     ex = sub.add_parser("extract", help="find statements and extract metric candidates")
     _add_document_selector(ex)
     ex.add_argument("--no-llm", action="store_true", help="rules only; no LLM fallback")
+
+    va = sub.add_parser("validate", help="run validation checks and set candidate statuses")
+    va.add_argument("--ticker", action="append", help="limit to ticker (repeatable)")
+
+    rv = sub.add_parser("review", help="list or decide candidates flagged for human review")
+    rv_sub = rv.add_subparsers(dest="review_command", required=True)
+    rl = rv_sub.add_parser("list", help="flagged candidates (values hidden by default)")
+    rl.add_argument("--ticker", action="append")
+    rl.add_argument(
+        "--show-values",
+        action="store_true",
+        help="show printed values (hidden so gold labelling stays unbiased)",
+    )
+    for name in ("approve", "reject"):
+        d = rv_sub.add_parser(name, help=f"{name} one candidate after checking the PDF page")
+        d.add_argument("candidate_id", type=int)
+        d.add_argument("--note", required=True, help="what you checked on the page")
+        d.add_argument("--reviewer", default=None, help="defaults to the OS user name")
     return parser
 
 
@@ -97,6 +115,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "ingest-file": _cmd_ingest_file,
         "parse": _cmd_parse,
         "extract": _cmd_extract,
+        "validate": _cmd_validate,
+        "review": _cmd_review,
     }[args.command]
     return handler(args)
 
@@ -308,6 +328,51 @@ def _cmd_extract(args: argparse.Namespace) -> int:
                 failed += 1
                 print(f"{d['ticker']} FY{d['fiscal_year']}: FAILED {e}", file=sys.stderr)
     return EXIT_FAILED if failed else EXIT_OK
+
+
+def _cmd_validate(args: argparse.Namespace) -> int:
+    from apc.config import get_settings
+    from apc.db import connect
+    from apc.validate.service import validate
+
+    with connect(get_settings()) as conn:
+        r = validate(conn, tickers=args.ticker)
+    print(
+        f"{r.candidates} candidates: validated {r.validated}, needs review {r.needs_review}, "
+        f"quarantined {r.quarantined}; failures by check {r.failures_by_check or '-'}"
+    )
+    return EXIT_OK
+
+
+def _cmd_review(args: argparse.Namespace) -> int:
+    import getpass
+
+    from apc.config import get_settings
+    from apc.db import connect
+    from apc.validate.review import decide, flagged
+
+    with connect(get_settings()) as conn:
+        if args.review_command == "list":
+            rows = flagged(conn, args.ticker)
+            for r in rows:
+                value = f" value={r['raw_text']!r}" if args.show_values else ""
+                print(
+                    f"[{r['candidate_id']}] {r['ticker']} FY{r['fiscal_year']} {r['metric_code']} "
+                    f"({r['column_role']}) p{r['page_no']} {r['raw_label']!r}{value} "
+                    f"method={r['extraction_method']} why={r['failed_checks'] or r['notes']}"
+                )
+            print(f"{len(rows)} flagged")
+            return EXIT_OK
+        decide(
+            conn,
+            args.candidate_id,
+            args.review_command,
+            reviewer=args.reviewer or getpass.getuser(),
+            note=args.note,
+        )
+        conn.commit()
+        print(f"recorded {args.review_command} for {args.candidate_id}; run `apc validate`")
+    return EXIT_OK
 
 
 if __name__ == "__main__":

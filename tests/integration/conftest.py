@@ -66,8 +66,8 @@ def conn(migrated: Settings) -> Iterator[psycopg.Connection]:
         c.rollback()
         # Each test starts from empty tables.
         c.execute(
-            "TRUNCATE ops.llm_call, ops.quarantine, ops.pipeline_run, ops.source_document, "
-            "ops.company RESTART IDENTITY CASCADE"
+            "TRUNCATE ops.review_decision, ops.llm_call, ops.quarantine, ops.pipeline_run, "
+            "ops.source_document, ops.company RESTART IDENTITY CASCADE"
         )
         c.commit()
 
