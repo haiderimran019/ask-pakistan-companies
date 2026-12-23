@@ -131,6 +131,54 @@ def ingest_row(
     )
 
 
+def recheck_quarantined(
+    row: ManifestRow,
+    company: Company,
+    *,
+    conn: psycopg.Connection,
+    store: ObjectStore,
+    cover_ocr: CoverOcr | None = None,
+) -> IngestResult | None:
+    """Re-run the identity check on bytes already kept in quarantine for this row.
+
+    Used after the identity check improves (or OCR becomes available), so a file that was
+    downloaded once is not fetched again. Only bytes downloaded from this row's own source
+    URL are considered. Returns None if there is nothing to re-check.
+    """
+    objects = sorted(
+        store.list_keys(f"quarantine/{row.ticker}/{row.fiscal_year}/"),
+        key=lambda o: o["LastModified"],
+        reverse=True,
+    )
+    for obj in objects:
+        meta = (store.head(obj["Key"]) or {}).get("Metadata", {})
+        source = meta.get("source-url")
+        if source and source != row.source_url:
+            continue  # downloaded from a URL this row no longer points to
+        if meta.get("acquired-via", "download") != row.acquired_via.value:
+            continue
+        downloaded_at = (
+            datetime.fromisoformat(meta["downloaded-at"])
+            if meta.get("downloaded-at")
+            else obj["LastModified"]  # stored seconds after the download finished
+        )
+        run_id = db.start_run(conn, STAGE, subject=subject_of(row))
+        conn.commit()
+        log.info("%s: re-checking %s", subject_of(row), obj["Key"])
+        return register_bytes(
+            row,
+            company,
+            store.get_bytes(obj["Key"]),
+            conn=conn,
+            store=store,
+            run_id=run_id,
+            final_url=meta.get("final-url") or None,
+            cover_ocr=cover_ocr,
+            downloaded_at=downloaded_at,
+        )
+    return None
+
+
 def ingest_local_file(
     row: ManifestRow,
     company: Company,
@@ -172,10 +220,11 @@ def register_bytes(
     final_url: str | None,
     skip_identity: bool = False,
     cover_ocr: CoverOcr | None = None,
+    downloaded_at: datetime | None = None,
 ) -> IngestResult:
     sha = hashlib.sha256(data).hexdigest()
     subject = subject_of(row)
-    now = datetime.now(UTC)
+    now = downloaded_at or datetime.now(UTC)
 
     try:
         identity = check_identity(data, company, row.fiscal_year, cover_ocr=cover_ocr)
@@ -192,7 +241,18 @@ def register_bytes(
         # Keep the bytes (write-once, outside raw/) so a human can inspect them without a
         # second download; nothing is registered.
         qkey = quarantine_pdf_key(row.ticker, row.fiscal_year, sha)
-        store.put_immutable(qkey, data, content_type="application/pdf")
+        # Provenance travels with the bytes, so a later re-check can register them honestly.
+        store.put_immutable(
+            qkey,
+            data,
+            content_type="application/pdf",
+            metadata={
+                "source-url": row.source_url,
+                "final-url": final_url or "",
+                "downloaded-at": now.isoformat(),
+                "acquired-via": row.acquired_via.value,
+            },
+        )
         return _fail(
             conn, run_id, row, Outcome.FAILED, reason, f"{identity.detail}; kept at {qkey}"
         )

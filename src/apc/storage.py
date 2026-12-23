@@ -77,6 +77,15 @@ class ObjectStore:
     def exists(self, key: str) -> bool:
         return self.head(key) is not None
 
+    def list_keys(self, prefix: str) -> list[dict[str, Any]]:
+        """Objects under a prefix: Key, Size, LastModified (paginated)."""
+        out: list[dict[str, Any]] = []
+        for page in self._s3.get_paginator("list_objects_v2").paginate(
+            Bucket=self.bucket, Prefix=prefix
+        ):
+            out.extend(page.get("Contents", []))
+        return out
+
     def get_bytes(self, key: str) -> bytes:
         return self._s3.get_object(Bucket=self.bucket, Key=key)["Body"].read()
 

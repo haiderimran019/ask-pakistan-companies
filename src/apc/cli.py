@@ -30,6 +30,11 @@ def build_parser() -> argparse.ArgumentParser:
     ing.add_argument("--fiscal-year", type=int, action="append", help="limit to year (repeatable)")
     ing.add_argument("--refresh", action="store_true", help="re-fetch to detect changed files")
     ing.add_argument(
+        "--recheck-quarantined",
+        action="store_true",
+        help="re-run the identity check on bytes already kept in quarantine before downloading",
+    )
+    ing.add_argument(
         "--continue-on-block",
         action="store_true",
         help="record blocked downloads and keep going (default: stop at the first block)",
@@ -139,8 +144,8 @@ def _cmd_manifest_validate(args: argparse.Namespace) -> int:
 def _cmd_ingest(args: argparse.Namespace) -> int:
     from apc.db import connect
     from apc.ingest.http import PoliteClient
-    from apc.ingest.service import Outcome, ingest_row, sync_companies
-    from apc.manifest import write_manifest
+    from apc.ingest.service import Outcome, ingest_row, recheck_quarantined, sync_companies
+    from apc.manifest import ManifestStatus, write_manifest
     from apc.storage import ObjectStore
 
     s, companies, rows = _load_validated()
@@ -170,15 +175,21 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
         sync_companies(conn, companies)
         conn.commit()
         for row in selected:
-            result = ingest_row(
-                row,
-                companies[row.ticker],
-                conn=conn,
-                store=store,
-                client=client,
-                refresh=args.refresh,
-                cover_ocr=cover_ocr,
-            )
+            result = None
+            if args.recheck_quarantined and row.status != ManifestStatus.INGESTED:
+                result = recheck_quarantined(
+                    row, companies[row.ticker], conn=conn, store=store, cover_ocr=cover_ocr
+                )
+            if result is None:
+                result = ingest_row(
+                    row,
+                    companies[row.ticker],
+                    conn=conn,
+                    store=store,
+                    client=client,
+                    refresh=args.refresh,
+                    cover_ocr=cover_ocr,
+                )
             by_key[row.key] = result.row
             write_manifest(s.manifest_path, by_key.values())  # save progress after every file
             counts[result.outcome.value] = counts.get(result.outcome.value, 0) + 1

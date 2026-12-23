@@ -10,7 +10,7 @@ import pytest
 from apc.ingest.http import HostRateLimiter, PoliteClient
 from apc.ingest.service import Outcome, ingest_local_file, ingest_row, sync_companies
 from apc.manifest import Company, ManifestRow, ManifestStatus
-from tests.pdf_factory import annual_report_pdf
+from tests.pdf_factory import FILLER, annual_report_pdf, make_pdf
 
 pytestmark = pytest.mark.integration
 
@@ -240,3 +240,45 @@ def test_redirect_to_unofficial_host_is_rejected(setup, store, client, site):
     result = ingest_row(manifest_row(), PIOC, conn=setup, store=store, client=client)
     assert result.reason == "unofficial_redirect"
     assert documents(setup) == []
+
+
+def test_recheck_registers_quarantined_bytes_without_downloading_again(setup, store, client, site):
+    from apc.ingest.service import recheck_quarantined
+
+    site.serve(URL, make_pdf([[], []]))  # scanned report: no text layer, no OCR available
+    first = ingest_row(manifest_row(), PIOC, conn=setup, store=store, client=client)
+    assert first.reason == "identity_unverifiable"
+    downloaded = setup.execute(
+        "SELECT started_at FROM ops.pipeline_run ORDER BY started_at LIMIT 1"
+    ).fetchone()["started_at"]
+    hits = len(site.calls)
+
+    def ocr(data, page):  # OCR becomes available later
+        cover = "Pioneer Cement Limited annual report for the year ended June 30, 2026"
+        return f"{cover} {' '.join(FILLER)}"
+
+    result = recheck_quarantined(manifest_row(), PIOC, conn=setup, store=store, cover_ocr=ocr)
+    assert result.outcome == Outcome.NEW
+    assert len(site.calls) == hits  # no second download
+    assert len(documents(setup)) == 1
+    row = setup.execute(
+        "SELECT downloaded_at, final_url, acquired_via FROM ops.source_document"
+    ).fetchone()
+    assert row["acquired_via"] == "download" and row["final_url"] == URL
+    assert abs((row["downloaded_at"] - downloaded).total_seconds()) < 60
+    assert open_quarantine(setup) == []
+
+
+def test_recheck_ignores_bytes_from_another_url(setup, store, client, site):
+    from apc.ingest.service import recheck_quarantined
+
+    site.serve(URL, annual_report_pdf("Lucky Cement Limited", 2026))
+    ingest_row(manifest_row(), PIOC, conn=setup, store=store, client=client)
+    moved = manifest_row(url="https://pioneercement.com/cp_content/uploads/2026/new-ar.pdf")
+    assert recheck_quarantined(moved, PIOC, conn=setup, store=store) is None
+
+
+def test_recheck_with_nothing_kept_returns_none(setup, store):
+    from apc.ingest.service import recheck_quarantined
+
+    assert recheck_quarantined(manifest_row(), PIOC, conn=setup, store=store) is None
