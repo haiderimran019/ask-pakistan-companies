@@ -57,26 +57,29 @@ def test_missing_metric_quarantined_then_resolved_by_fallback(conn, store, kohc_
     ).fetchall()
     assert q == [{"subject": f"{kohc_doc}#revenue", "reason_code": "metric_not_found"}]
 
-    def fallback(missing, statements, fy, month):
+    def fallback(missing, statements, fy, month, document_id):
+        from apc.extract.fallback import FallbackResult
         from apc.extract.rules import BS, period_end
 
-        return [
-            Candidate(
-                "revenue",
-                "current",
-                fy,
-                period_end(fy, month),
-                BS,
-                "Sales",
-                "1",
-                Decimal(1),
-                1000,
-                41,
-                (1, 2, 3, 4),
-                "llm:test",
-                0.7,
-            )
-        ]
+        return FallbackResult(
+            [
+                Candidate(
+                    "revenue",
+                    "current",
+                    fy,
+                    period_end(fy, month),
+                    BS,
+                    "Sales",
+                    "1",
+                    Decimal(1),
+                    1000,
+                    41,
+                    (1, 2, 3, 4),
+                    "llm:test",
+                    0.7,
+                )
+            ]
+        )
 
     s = extract_document(kohc_doc, conn=conn, store=store, pages=pages(no_sales), fallback=fallback)
     assert s.missing == []

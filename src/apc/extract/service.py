@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import psycopg
 
 from apc import db
+from apc.extract.fallback import FallbackResult
 from apc.extract.rows import parse_statement_rows
 from apc.extract.rules import EXTRACTOR_VERSION, Candidate, StatementRows, apply_rules
 from apc.extract.statements import (
@@ -140,8 +141,8 @@ def detect_sections(
     return primary
 
 
-Fallback = Callable[[list[str], dict[StatementType, StatementRows], int, int], list[Candidate]]
-"""(missing metrics, statement rows, fiscal_year, fy_end_month) -> grounded candidates"""
+Fallback = Callable[..., FallbackResult]
+"""(missing, statements, fiscal_year, fy_end_month, document_id) -> FallbackResult"""
 
 
 @dataclass(frozen=True)
@@ -249,11 +250,13 @@ def extract_document(
             statements = _statement_rows(pages, primary, fy)
             result = apply_rules(statements, fy, doc["fy_end_month"])
             candidates, missing = result.candidates, result.missing
+            reasons: dict[str, str] = {}
             if missing and fallback is not None and statements:
-                found = fallback(missing, statements, fy, doc["fy_end_month"])
-                candidates = candidates + found
-                got = {c.metric_code for c in found}
+                fb = fallback(missing, statements, fy, doc["fy_end_month"], document_id)
+                candidates = candidates + fb.candidates
+                got = {c.metric_code for c in fb.candidates}
                 missing = [m for m in missing if m not in got]
+                reasons = fb.rejected
             review = save_candidates(conn, doc, candidates, run_id)
             current = {c.metric_code for c in candidates if c.column_role == "current"}
             for metric in sorted(current | set(missing)):
@@ -265,7 +268,8 @@ def extract_document(
                         subject=subject,
                         document_id=document_id,
                         reason_code="metric_not_found",
-                        detail=f"no rule{' or LLM fallback' if fallback else ''} found {metric}",
+                        detail=f"no rule found {metric}"
+                        + (f"; fallback: {reasons[metric]}" if metric in reasons else ""),
                     )
                 else:
                     db.resolve_quarantine(

@@ -51,6 +51,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     ex = sub.add_parser("extract", help="find statements and extract metric candidates")
     _add_document_selector(ex)
+    ex.add_argument("--no-llm", action="store_true", help="rules only; no LLM fallback")
     return parser
 
 
@@ -272,15 +273,22 @@ def _cmd_extract(args: argparse.Namespace) -> int:
 
     s = get_settings()
     store = ObjectStore.from_settings(s)
+    fallback, ledger = None, None
+    if not args.no_llm and s.llm_provider != "disabled":
+        from apc.extract.fallback import make_llm_fallback
+        from apc.llm.client import OpenAICompatibleClient, PostgresLedger
+
+        ledger = PostgresLedger(s.psycopg_conninfo)
+        fallback = make_llm_fallback(OpenAICompatibleClient.from_settings(s, ledger))
     failed = 0
     with connect(s) as conn:
-        docs = [d for d in _select_documents(conn, args)]
+        docs = list(_select_documents(conn, args))
         if not docs:
             print("no matching documents", file=sys.stderr)
             return EXIT_FAILED
         for d in docs:
             try:
-                r = extract_document(d["document_id"], conn=conn, store=store)
+                r = extract_document(d["document_id"], conn=conn, store=store, fallback=fallback)
                 print(
                     f"{d['ticker']} FY{d['fiscal_year']}: {r.candidates} candidates "
                     f"{r.by_method}; needs review {r.needs_review}; missing {r.missing or '-'}"
