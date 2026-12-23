@@ -1,3 +1,84 @@
 # Ask Pakistan's Companies
 
-Cited answers to financial questions about PSX-listed cement companies. Work in progress.
+Ask financial questions about PSX-listed cement companies and get answers in which **every figure links to the page of the annual report it came from**. Each link opens the PDF with the figure highlighted.
+
+> "Which companies increased profit but also took on more debt?"
+
+**Status:** Milestone 0 (plan, scaffold, CI). Nothing is measured yet. The results section stays empty until real evaluation runs exist.
+
+## Problem
+
+Pakistani listed companies publish their financials as long PDF annual reports. Comparing even five headline numbers across ten companies and three years means hunting through about 30 PDFs. Each report has its own layout, its own unit scale ("Rupees in '000" vs "Rs in million"), and both consolidated and unconsolidated statements. Generic chatbots answer such questions from memory and can't show where a number came from.
+
+This project extracts a small, verified fact base, and answers only from it:
+
+- **Scope:** 10 cement companies × FY2024–FY2026 × 5 metrics (revenue, profit after tax, total debt, total assets, cash) = 150 facts, unconsolidated basis.
+- Numeric answers come from validated facts via fixed, parameterized, read-only SQL. They never come from an LLM or from vector search.
+- Every number carries a citation: document, page and bounding box.
+
+## Live demo
+
+Not deployed yet (Milestone 7, needs approval).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  M[manifest.csv] --> I[ingest<br/>hash, immutable]
+  I --> S[(MinIO<br/>raw/ parsed/)]
+  I --> P[parse<br/>text + bboxes,<br/>OCR only if needed]
+  P --> X[extract<br/>rules → LLM fallback<br/>+ grounding check]
+  X --> V[validate]
+  V -->|pass| L[(Postgres ops.*)]
+  V -->|fail| Q[(quarantine)]
+  L --> D[dbt → analytics.*]
+  P --> N[narrative chunks → pgvector]
+  D --> A[FastAPI<br/>read-only role]
+  N --> A
+  A --> W[Next.js UI<br/>table · citations · PDF viewer · /health]
+  subgraph Airflow 3
+    I
+    P
+    X
+    V
+    L
+    D
+    N
+  end
+```
+
+Details: [docs/architecture.md](docs/architecture.md). Decisions: [docs/decisions/](docs/decisions/).
+
+## Local setup
+
+One-command setup (`docker compose up`) arrives in Milestone 1. For now:
+
+```bash
+uv sync                       # Python 3.12 + dev tools
+uv run pre-commit install     # lint, tests and secret scan on commit/push
+scripts/check.sh              # everything CI runs
+```
+
+## Data model
+
+See [docs/architecture.md](docs/architecture.md#database-schema). In short: `ops.*` holds documents, pages, fact candidates, validation results and quarantine. dbt builds `analytics.fct_financial_fact` (grain: company × fiscal year × metric × basis).
+
+The definition of total debt is in [ADR-0004](docs/decisions/0004-total-debt-definition.md).
+
+## Data sources and rules
+
+- Official sources only: PSX Data Portal filings, with company investor-relations pages as fallback ([docs/sources.md](docs/sources.md)).
+- Polite downloading: robots.txt respected, at most one request every 3 seconds, identifying User-Agent. If a download is blocked, the pipeline stops and asks a human.
+- PDFs and secrets are never committed. `data/manifest.csv` records URL, SHA-256 and download date for each file.
+
+## Results
+
+_No measurements yet._ To be filled from real evaluation runs in Milestone 6: extraction accuracy, coverage, citation correctness, answer accuracy, refusal accuracy, p50/p95 latency, cost. Results come from a held-out split by company.
+
+## Costs
+
+The default LLM and embeddings run locally with Ollama ($0). Hosted providers are optional and capped by `DAILY_SPEND_CAP_USD`. Measured costs will be reported here.
+
+## Trade-offs, limitations, what broke
+
+Recorded as the project progresses. See [docs/decisions/](docs/decisions/) and [docs/interview-notes.md](docs/interview-notes.md).
