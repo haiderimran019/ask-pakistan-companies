@@ -1,0 +1,49 @@
+[project]
+name = "apc"
+version = "0.1.0"
+description = "Ask Pakistan's Companies: cited answers to financial questions about PSX-listed cement companies"
+readme = "README.md"
+authors = [{ name = "Haider Imran" }]
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[project.scripts]
+apc = "apc.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W",   # pycodestyle
+  "F",        # pyflakes
+  "I",        # isort
+  "B",        # bugbear
+  "UP",       # pyupgrade
+  "SIM",      # simplify
+  "S",        # bandit (security)
+  "RUF",
+]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is how pytest works
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "integration: needs Docker services (Postgres, MinIO)",
+]
