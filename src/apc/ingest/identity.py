@@ -66,23 +66,33 @@ def _squash(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", s.lower())
 
 
-def _year_ends_mentioned(text: str, fy_end_month: int) -> set[int]:
+def _year_ends_mentioned(text: str, fy_end_month: int, *, reporting_only: bool = False) -> set[int]:
+    """Year ends the text mentions.
+
+    With `reporting_only`, only phrases that identify the period a report covers count:
+    "year ended <date>", "as at <date>", "annual report <year>". Forward-looking phrases
+    ("auditors for the year ending June 30, 2025", "budget for FY2024-25") are ignored, so
+    an FY2024 report that looks ahead is not mistaken for an FY2025 one.
+    """
     month = calendar.month_name[fy_end_month].lower()
     t = re.sub(r"\s+", " ", text.lower())
     years: set[int] = set()
     day = r"(?:3[01]|2[89])(?:st|th)?"
+    lead = r"(?:year ended|period ended|as at|as on) " if reporting_only else ""
     for pat in (
-        rf"{month},? ?{day},? ?(20\d\d)",  # June 30, 2026
-        rf"{day} ?(?:of )?{month},? ?(20\d\d)",  # 30 June 2026 / 30th of June, 2026
-        rf"\b{day}[-/.](?:0?{fy_end_month})[-/.](20\d\d)\b",  # 30-06-2026
+        rf"{lead}{month},? ?{day},? ?(20\d\d)",  # June 30, 2026
+        rf"{lead}{day} ?(?:of )?{month},? ?(20\d\d)",  # 30 June 2026 / 30th of June, 2026
+        rf"{lead}\b{day}[-/.](?:0?{fy_end_month})[-/.](20\d\d)\b",  # 30-06-2026
     ):
         years.update(int(y) for y in re.findall(pat, t))
+    years.update(int(y) for y in re.findall(r"annual report (20\d\d)", t))
+    years.update(int(y) for y in re.findall(r"(20\d\d) annual report", t))
+    if reporting_only:
+        return years
     for a, b in re.findall(r"\b(20\d\d) ?[-\u2013/] ?(20\d\d|\d\d)\b", t):  # 2025-26, 2025-2026
         a_i, b_i = int(a), int(b) if len(b) == 4 else 2000 + int(b)
         if b_i == a_i + 1:
             years.add(b_i)
-    years.update(int(y) for y in re.findall(r"annual report (20\d\d)", t))
-    years.update(int(y) for y in re.findall(r"(20\d\d) annual report", t))
     return years
 
 
@@ -95,7 +105,8 @@ def check_text(text: str, company: Company, fiscal_year: int) -> tuple[IdentityS
     years = _year_ends_mentioned(text, company.fy_end_month)
     if fiscal_year not in years:
         return IdentityStatus.MISMATCH, f"FY{fiscal_year} year end not found (saw {sorted(years)})"
-    later = sorted(y for y in years if y > fiscal_year)
+    reported = _year_ends_mentioned(text, company.fy_end_month, reporting_only=True)
+    later = sorted(y for y in reported if y > fiscal_year)
     if later:
         return IdentityStatus.MISMATCH, f"mentions later year ends {later}: newer report?"
     return IdentityStatus.VERIFIED, f"name and FY{fiscal_year} year end found"

@@ -47,6 +47,20 @@ def test_newer_report_is_not_accepted_for_the_previous_year():
     assert "later" in detail
 
 
+@pytest.mark.parametrize(
+    "outlook",
+    [
+        # Real case (BWCL FY2024): the AGM notice appoints auditors for the coming year.
+        "appoint auditors and fix their remuneration for the year ending June 30, 2025",
+        "the budget for FY2024-25 imposes higher taxes",
+    ],
+)
+def test_forward_looking_dates_do_not_make_a_report_newer(outlook):
+    text = f"DG Khan Cement Annual Report 2024 year ended June 30, 2024. {outlook} {PAD}"
+    status, detail = check_text(text, company(), 2024)
+    assert status == IdentityStatus.VERIFIED, detail
+
+
 def test_missing_year_is_a_mismatch():
     status, _ = check_text(f"DG Khan Cement quarterly report March 31, 2026 {PAD}", company(), 2026)
     assert status == IdentityStatus.MISMATCH
