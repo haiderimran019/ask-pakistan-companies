@@ -31,6 +31,11 @@ def raw_pdf_key(ticker: str, fiscal_year: int, sha256: str) -> str:
     return f"raw/{ticker}/{fiscal_year}/{sha256}.pdf"
 
 
+def quarantine_pdf_key(ticker: str, fiscal_year: int, sha256: str) -> str:
+    """Downloaded but not registered (failed identity check): kept for inspection."""
+    return f"quarantine/{ticker}/{fiscal_year}/{sha256}.pdf"
+
+
 class ObjectStore:
     def __init__(self, client: Any, bucket: str):
         self._s3 = client
@@ -93,3 +98,9 @@ class ObjectStore:
             Metadata={"sha256": sha, **(metadata or {})},
         )
         return PutResult(key, created=True)
+
+    def put_overwrite(self, key: str, data: bytes, *, content_type: str) -> None:
+        """For derived artifacts (parsed output) that are rebuilt deterministically."""
+        if key.startswith(("raw/", "quarantine/")):
+            raise ImmutableObjectError("raw/ originals are never overwritten")
+        self._s3.put_object(Bucket=self.bucket, Key=key, Body=data, ContentType=content_type)
