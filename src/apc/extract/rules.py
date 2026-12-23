@@ -250,6 +250,13 @@ EQUITY_LIABILITY_SECTIONS = frozenset(
     }
 )
 GRAND_TOTAL_RULE = Rule("total_assets.grand_total", "total_assets", BS, r"^$")
+# Helper fact for the balance-sheet identity check (assets = equity + liabilities). It is
+# validation evidence, not one of the five metrics, and is never shown as an answer.
+EQ_LIAB = "check.total_equity_and_liabilities"
+EQ_LIAB_RULE = Rule(
+    "check.eq_liab.stated", EQ_LIAB, BS, r"^total (equity and liabilities|liabilities and equity)$"
+)
+EQ_LIAB_GRAND_RULE = Rule("check.eq_liab.grand_total", EQ_LIAB, BS, r"^$")
 
 
 def grand_total(rows: list[Row], sections: frozenset[str]) -> Row | None:
@@ -307,6 +314,17 @@ def apply_rules(
         if not found:
             missing.append(metric)
     bs = statements.get(BS)
+    if bs is not None:
+        rows = [r for r in bs.rows() if EQ_LIAB_RULE.matches(r)]
+        if rows:
+            candidates.extend(
+                _candidates_for_row(rows[0], EQ_LIAB_RULE, bs, fiscal_year, fy_end_month, 0.95)
+            )
+        elif (row := grand_total(bs.rows(), EQUITY_LIABILITY_SECTIONS)) is not None:
+            cands = _candidates_for_row(row, EQ_LIAB_GRAND_RULE, bs, fiscal_year, fy_end_month, 0.9)
+            for c in cands:
+                c.raw_label = "(unlabelled total of equity and liabilities)"
+            candidates.extend(cands)
     for metric in DEBT_COMPONENTS:
         rule_list = [r for r in RULES if r.metric == metric]
         rows = (
