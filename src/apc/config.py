@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -37,6 +38,25 @@ class Settings(BaseSettings):
     http_max_attempts: int = Field(default=4, ge=1, le=10)
     http_max_bytes: int = 150 * 1024 * 1024  # annual reports are large, but not this large
     http_deadline_seconds: float = 600.0  # whole-download limit, catches trickling servers
+
+    # LLM (any OpenAI-compatible endpoint; default local Ollama at $0)
+    llm_provider: Literal["openai_compatible", "disabled"] = "openai_compatible"
+    llm_base_url: str = "http://localhost:11434/v1"
+    llm_model: str = "qwen3:8b"
+    llm_api_key: SecretStr = SecretStr("")
+    llm_timeout_seconds: float = Field(default=120.0, gt=0)
+    llm_max_output_tokens: int = Field(default=600, ge=16, le=8000)
+    # USD per million tokens, used for spend tracking; 0 for local models.
+    llm_price_in_per_mtok: float = Field(default=0.0, ge=0)
+    llm_price_out_per_mtok: float = Field(default=0.0, ge=0)
+
+    # Embeddings
+    embedding_base_url: str = "http://localhost:11434/v1"
+    embedding_model: str = "nomic-embed-text"
+    embedding_dim: int = Field(default=768, ge=8)
+
+    # Hard daily cap across all LLM and embedding calls, checked before each call.
+    daily_spend_cap_usd: float = Field(default=0.50, ge=0)
 
     # Paths
     manifest_path: Path = REPO_ROOT / "data" / "manifest.csv"
