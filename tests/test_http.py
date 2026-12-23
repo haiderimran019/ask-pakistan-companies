@@ -153,3 +153,32 @@ def test_rate_limiter_is_per_host():
     clock.now += 1.0
     limiter.wait("a.com")
     assert clock.sleeps == [2.0]
+
+
+def test_trickling_download_hits_the_deadline():
+    from apc.ingest.http import DownloadTimeoutError
+
+    clock = FakeClock()
+
+    class Trickle(httpx.SyncByteStream):
+        def __iter__(self):
+            yield b"%PDF-"
+            for _ in range(5):
+                clock.now += 200  # each chunk arrives 200 s after the last
+                yield b"x"
+
+    def handler(request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(200, stream=Trickle())
+
+    limiter = HostRateLimiter(0.0, clock=clock, sleep=clock.sleep)
+    client = PoliteClient(
+        "t",
+        transport=httpx.MockTransport(handler),
+        limiter=limiter,
+        deadline_seconds=600,
+        clock=clock,
+    )
+    with pytest.raises(DownloadTimeoutError, match="600s"):
+        client.download_pdf(URL)

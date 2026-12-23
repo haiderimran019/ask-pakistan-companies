@@ -28,6 +28,15 @@ def start_run(
     dag_run_id: str | None = None,
     git_sha: str | None = None,
 ) -> str:
+    # A run left 'running' by a killed process would otherwise stay open forever.
+    conn.execute(
+        """UPDATE ops.pipeline_run
+              SET status = 'failed', finished_at = now(),
+                  error = 'abandoned: superseded by a new run'
+            WHERE stage = %s AND status = 'running'
+              AND (subject IS NOT DISTINCT FROM %s) AND (document_id IS NOT DISTINCT FROM %s)""",
+        (stage, subject, document_id),
+    )
     row = conn.execute(
         """INSERT INTO ops.pipeline_run (stage, subject, document_id, dag_run_id, git_sha)
            VALUES (%s, %s, %s, %s, %s) RETURNING run_id""",

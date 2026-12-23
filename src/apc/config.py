@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     http_timeout_seconds: float = 60.0
     http_max_attempts: int = Field(default=4, ge=1, le=10)
     http_max_bytes: int = 150 * 1024 * 1024  # annual reports are large, but not this large
+    http_deadline_seconds: float = 600.0  # whole-download limit, catches trickling servers
 
     # Paths
     manifest_path: Path = REPO_ROOT / "data" / "manifest.csv"

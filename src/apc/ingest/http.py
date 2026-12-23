@@ -46,6 +46,11 @@ class NotAPdfError(ValueError):
     pass
 
 
+class DownloadTimeoutError(RuntimeError):
+    """The whole download took longer than the deadline (e.g. a server trickling bytes).
+    Not retried: a slow server is not helped by asking again immediately."""
+
+
 class TooLargeError(ValueError):
     pass
 
@@ -98,11 +103,15 @@ class PoliteClient:
         timeout: float = 60.0,
         max_attempts: int = 4,
         max_bytes: int = 150 * 1024 * 1024,
+        deadline_seconds: float = 600.0,
         transport: httpx.BaseTransport | None = None,
         limiter: HostRateLimiter | None = None,
+        clock: Callable[[], float] = time.monotonic,
     ):
         self.user_agent = user_agent
         self.max_bytes = max_bytes
+        self.deadline_seconds = deadline_seconds
+        self._clock = clock
         self.max_attempts = max_attempts
         self.limiter = limiter or HostRateLimiter(min_interval)
         self._robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
@@ -184,7 +193,12 @@ class PoliteClient:
             if declared > self.max_bytes:
                 raise TooLargeError(f"{url} is {declared} bytes (limit {self.max_bytes})")
             chunks, total = [], 0
+            started = self._clock()
             for chunk in r.iter_bytes():
+                if self._clock() - started > self.deadline_seconds:
+                    raise DownloadTimeoutError(
+                        f"{url}: only {total} bytes after {self.deadline_seconds:.0f}s"
+                    )
                 total += len(chunk)
                 if total > self.max_bytes:
                     raise TooLargeError(f"{url} exceeded {self.max_bytes} bytes")

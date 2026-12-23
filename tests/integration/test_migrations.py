@@ -37,3 +37,18 @@ def test_only_one_current_document_per_company_year(conn):
     conn.execute(insert, ("a" * 64, "k1"))
     with pytest.raises(psycopg.errors.UniqueViolation):
         conn.execute(insert, ("b" * 64, "k2"))
+
+
+def test_new_run_closes_abandoned_run_for_same_subject(conn):
+    from apc import db
+
+    first = db.start_run(conn, "ingest", subject="PIOC/2026/annual_report")
+    second = db.start_run(conn, "ingest", subject="PIOC/2026/annual_report")
+    other = db.start_run(conn, "ingest", subject="LUCK/2026/annual_report")
+    rows = {
+        str(r["run_id"]): r
+        for r in conn.execute("SELECT run_id, status, error FROM ops.pipeline_run").fetchall()
+    }
+    assert rows[first]["status"] == "failed" and "abandoned" in rows[first]["error"]
+    assert rows[second]["status"] == "running"
+    assert rows[other]["status"] == "running"
