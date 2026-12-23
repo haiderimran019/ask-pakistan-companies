@@ -34,3 +34,19 @@ If a value doesn't exist or you can't decide, leave `value_pkr` empty and explai
 Companies, not individual facts, are split into **dev** (6) and **held-out** (4). It was drawn once with seed `20261223` before any extractor existed (`make_gold_template.py`).
 - Tuning and debugging use **dev only**.
 - Held-out results are computed once, at the end (`--final`), and reported as they come out.
+
+## Test questions: `questions.jsonl` (50)
+
+Each line has the question, its split, a category (facts, rank, change, change_filter,
+narrative, unanswerable) and the **expected behaviour**: the route, the exact QueryPlan for
+numeric questions, or the refusal reason. There are no expected *values*: the correct answer to a
+numeric question is computed by running its expected plan over the gold labels, so answer
+accuracy can only be scored once the gold CSV is filled.
+
+How they were written: three agents with different personas (equity analyst, journalist,
+student) wrote 78 candidates from the project spec alone, without access to the router code,
+and a curator agent picked a balanced 50 (31 rejected as duplicates or ambiguous). This keeps
+the questions from being tailored to the rules they test. Split: a question naming a held-out
+company is held-out; questions naming only dev companies are dev; all-company questions were
+assigned by a seeded hash. Disclosure: the author saw the curated list (including held-out
+text) when saving it; router tuning uses dev questions and code-review findings only.
