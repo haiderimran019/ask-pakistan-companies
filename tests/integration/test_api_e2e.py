@@ -34,6 +34,7 @@ def service(conn, migrated):
     conn.execute("""CREATE TABLE analytics.mart_qa_facts (ticker text, company text,
         fiscal_year int, period_end date, metric_code text, metric_name text, basis text,
         value_pkr numeric, currency text, is_answerable bool, restated_flag bool,
+        restatement_pending bool DEFAULT false,
         restated_value_pkr numeric, restated_citations jsonb, citations jsonb,
         source_url text, sha256 text, document_id uuid, extraction_methods text,
         confidence numeric)""")

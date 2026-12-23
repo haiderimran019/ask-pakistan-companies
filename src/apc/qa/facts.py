@@ -11,7 +11,8 @@ from typing import Any
 
 FACTS_SQL = """
 SELECT ticker, company, fiscal_year, period_end, metric_code, metric_name, value_pkr,
-       currency, is_answerable, restated_flag, restated_value_pkr, restated_citations,
+       currency, is_answerable, restated_flag, restatement_pending, restated_value_pkr,
+       restated_citations,
        citations, source_url,
        document_id::text AS document_id
   FROM analytics.mart_qa_facts
@@ -42,6 +43,7 @@ class Fact:
     source_url: str | None
     document_id: str | None = None
     period_end: Any = None
+    restatement_pending: bool = False
     extra: dict[str, Any] = field(default_factory=dict)
 
 
@@ -68,6 +70,7 @@ def fetch_facts(conn, tickers: list[str], metrics: list[str], years: list[int]) 
             source_url=r["source_url"],
             document_id=r["document_id"],
             period_end=r["period_end"],
+            restatement_pending=bool(r["restatement_pending"]),
         )
         for r in rows
     ]

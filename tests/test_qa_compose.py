@@ -171,3 +171,13 @@ def test_new_refusal_codes_have_wording():
     for code in ("not_covered_basis", "advice", "unsupported_condition", "router_unavailable:X"):
         text = compose_refusal(code).text
         assert text and "couldn't match" not in text
+
+
+def test_pending_restatement_is_noted_without_a_value():
+    from dataclasses import replace
+
+    f = replace(fact("KOHC", "revenue", 2025, "1000000000"), restatement_pending=True)
+    a = compose_numeric(run(FactsPlan(companies=["KOHC"], metrics=["revenue"], years=[2025]), [f]))
+    pending = [n for n in a.notes if "pending review" in n]
+    assert len(pending) == 1 and "PKR" not in pending[0]
+    assert all(c.kind != "restated" for c in a.citations)

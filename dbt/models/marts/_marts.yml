@@ -26,9 +26,17 @@ models:
       - name: is_answerable
         description: "{{ doc('is_answerable') }}"
       - name: restated_flag
-        description: True when the next year's report prints a different comparative.
+        description: >
+          True when the next year's report prints a different comparative and every line
+          behind that comparative is validated. Covers total debt (all four components).
+        tests: [not_null]
+      - name: restatement_pending
+        description: >
+          True when the next year's comparative differs but is not fully validated yet. No
+          restated value is shown until review; the answer says a restatement is pending.
+        tests: [not_null]
       - name: restated_value_pkr
-        description: The comparative printed in the next year's report, when it differs.
+        description: The validated comparative from the next year's report, when it differs.
       - name: restated_citations
         description: Where the restated comparative is printed, in the same format as citations.
       - name: line_count

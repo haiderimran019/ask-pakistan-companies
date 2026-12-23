@@ -45,6 +45,17 @@ def test_rerun_replaces_instead_of_duplicating(conn, store, kohc_doc):
     assert facts(conn) == first
 
 
+def test_rerun_removes_rows_from_an_older_extractor_version(conn, store, kohc_doc):
+    """Otherwise dbt would sum the old version's cells into the same fact."""
+    extract_document(kohc_doc, conn=conn, store=store, pages=pages())
+    n = len(facts(conn))
+    conn.execute("UPDATE ops.fact_candidate SET extractor_version = 'rules-v0'")
+    extract_document(kohc_doc, conn=conn, store=store, pages=pages())
+    versions = conn.execute("SELECT DISTINCT extractor_version FROM ops.fact_candidate").fetchall()
+    assert [v["extractor_version"] for v in versions] != ["rules-v0"]
+    assert len(versions) == 1 and len(facts(conn)) == n
+
+
 def test_missing_metric_quarantined_then_resolved_by_fallback(conn, store, kohc_doc):
     # Rename (not delete) the sales lines so the page still looks like a statement.
     no_sales = [

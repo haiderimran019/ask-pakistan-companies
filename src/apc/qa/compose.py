@@ -193,12 +193,19 @@ def _missing_notes(res: Result) -> list[str]:
 def _restated_notes(cells: list[Cell], cites: _Cites) -> list[str]:
     notes, seen = [], set()
     for c in cells:
-        if c.value is None or not c.fact.restated_flag:
+        if c.value is None or not (c.fact.restated_flag or c.fact.restatement_pending):
             continue
         key = (c.ticker, c.metric, c.fiscal_year)
         if key in seen:
             continue
         seen.add(key)
+        if not c.fact.restated_flag:  # differs, but the later figure isn't validated yet
+            notes.append(
+                f"The FY{c.fiscal_year + 1} report may print a different FY{c.fiscal_year} "
+                f"{METRIC_LABEL[c.metric]} for {short_name(c.ticker)}; that figure is pending "
+                f"review, so the one shown is from the FY{c.fiscal_year} report."
+            )
+            continue
         ids = cites.for_restated(c)
         notes.append(
             f"{short_name(c.ticker)}'s FY{c.fiscal_year} {METRIC_LABEL[c.metric]} was printed "

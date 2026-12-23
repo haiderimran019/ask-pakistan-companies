@@ -174,12 +174,11 @@ def save_candidates(
     run_id: str,
     basis: Basis = Basis.UNCONSOLIDATED,
 ) -> int:
-    """Replace this document's candidates for the current extractor version. Returns the
-    number flagged needs_review. Must run inside a transaction."""
-    conn.execute(
-        "DELETE FROM ops.fact_candidate WHERE document_id = %s AND extractor_version = %s",
-        (doc["document_id"], EXTRACTOR_VERSION),
-    )
+    """Replace all of this document's candidates (every extractor version, so an old
+    version's rows can never be summed alongside the new ones). Review decisions are stored
+    by printed cell, not by candidate, so they survive. Returns the number flagged
+    needs_review. Must run inside a transaction."""
+    conn.execute("DELETE FROM ops.fact_candidate WHERE document_id = %s", (doc["document_id"],))
     review = 0
     rows = []
     for c in candidates:
