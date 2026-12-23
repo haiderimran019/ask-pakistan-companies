@@ -35,3 +35,32 @@ jobs:
         run: uv run pytest -q -m "not integration"
       - name: Secret scan (all tracked files)
         run: scripts/secret_scan.sh
+
+  integration:
+    name: integration tests (Postgres + MinIO)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Create throwaway .env
+        run: |
+          cp .env.example .env
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+          sed -i "s/^S3_ACCESS_KEY=.*/S3_ACCESS_KEY=ci$(openssl rand -hex 6)/" .env
+          sed -i "s/^S3_SECRET_KEY=.*/S3_SECRET_KEY=$(openssl rand -hex 20)/" .env
+      - name: Start stack
+        run: docker compose up -d --wait
+      - name: Install (locked)
+        run: uv sync --locked
+      - name: Integration tests
+        env:
+          CI: "true"
+        run: uv run pytest -q -m integration
+      - name: Stack logs on failure
+        if: failure()
+        run: docker compose logs --no-color | tail -200

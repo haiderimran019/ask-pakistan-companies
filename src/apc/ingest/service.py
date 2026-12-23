@@ -241,9 +241,9 @@ def register_bytes(
         doc = conn.execute(
             """INSERT INTO ops.source_document
                    (company_id, fiscal_year, period_end, doc_type, source_url, final_url,
-                    acquired_via, sha256, byte_size, object_key, downloaded_at,
+                    acquired_via, sha256, byte_size, page_count, object_key, downloaded_at,
                     supersedes_document_id)
-               SELECT company_id, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+               SELECT company_id, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
                  FROM ops.company WHERE ticker = %s
                RETURNING document_id""",
             (
@@ -255,6 +255,7 @@ def register_bytes(
                 row.acquired_via.value,
                 sha,
                 len(data),
+                identity.page_count,
                 key,
                 now,
                 supersedes,
@@ -268,7 +269,13 @@ def register_bytes(
             conn,
             run_id,
             "succeeded",
-            detail={"sha256": sha, "bytes": len(data), "supersedes": supersedes},
+            detail={
+                "sha256": sha,
+                "bytes": len(data),
+                "pages": identity.page_count,
+                "identity": identity.detail,
+                "supersedes": supersedes,
+            },
             document_id=document_id,
         )
         db.resolve_quarantine(conn, stage=STAGE, subject=subject, resolution="ingested")
