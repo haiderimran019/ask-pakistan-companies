@@ -1,0 +1,41 @@
+# Source documents are never committed (see data rules in README)
+*.pdf
+data/raw/
+data/parsed/
+data/cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+
+# Airflow
+airflow/logs/
+
+# Node / Next.js
+node_modules/
+apps/web/.next/
+apps/web/out/
+
+# Claude Code local settings (shared settings.json is committed)
+.claude/settings.local.json
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

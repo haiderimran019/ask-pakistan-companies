@@ -1,0 +1,34 @@
+# Hooks run through uv so versions come from uv.lock (no separate hook repos).
+# Install once:  uv run pre-commit install --hook-type pre-commit --hook-type pre-push
+default_install_hook_types: [pre-commit, pre-push]
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --force-exclude
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format --check
+        entry: uv run ruff format --check --force-exclude
+        language: system
+        types_or: [python, pyi]
+      - id: detect-secrets
+        name: detect-secrets (staged files)
+        entry: uv run detect-secrets-hook --baseline .secrets.baseline
+        language: system
+        exclude: ^(uv\.lock|.*pnpm-lock\.yaml)$
+      - id: pytest-unit
+        name: pytest (unit, no Docker)
+        entry: uv run pytest -q -m "not integration"
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: secret-scan-all
+        name: secret scan of all tracked files
+        entry: scripts/secret_scan.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
