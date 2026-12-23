@@ -61,6 +61,11 @@ def build_parser() -> argparse.ArgumentParser:
     va = sub.add_parser("validate", help="run validation checks and set candidate statuses")
     va.add_argument("--ticker", action="append", help="limit to ticker (repeatable)")
 
+    ix = sub.add_parser("index", help="embed narrative report text into pgvector")
+    ix.add_argument("--ticker", action="append", help="limit to ticker (repeatable)")
+    ix.add_argument("--fiscal-year", type=int, action="append", help="limit to year (repeatable)")
+    ix.add_argument("--document", help="index one document id")
+
     rv = sub.add_parser("review", help="list or decide candidates flagged for human review")
     rv_sub = rv.add_subparsers(dest="review_command", required=True)
     rl = rv_sub.add_parser("list", help="flagged candidates (values hidden by default)")
@@ -116,6 +121,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "parse": _cmd_parse,
         "extract": _cmd_extract,
         "validate": _cmd_validate,
+        "index": _cmd_index,
         "review": _cmd_review,
     }[args.command]
     return handler(args)
@@ -355,6 +361,19 @@ def _cmd_validate(args: argparse.Namespace) -> int:
         f"{r.candidates} candidates: validated {r.validated}, needs review {r.needs_review}, "
         f"quarantined {r.quarantined}; failures by check {r.failures_by_check or '-'}"
     )
+    return EXIT_OK
+
+
+def _cmd_index(args: argparse.Namespace) -> int:
+    from apc.orchestration import run_index, select_documents
+
+    docs = select_documents(args.ticker, args.fiscal_year, args.document)
+    if not docs:
+        print("no documents match")
+        return EXIT_FAILED
+    for doc in docs:
+        r = run_index(doc)
+        print(f"{doc}: {r['chunks']} chunks from {r['pages']} pages ({r['model']})")
     return EXIT_OK
 
 

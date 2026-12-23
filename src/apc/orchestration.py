@@ -167,6 +167,26 @@ def run_extract(
     return asdict(summary)
 
 
+def run_index(document_id: str, *, settings: Settings | None = None) -> dict:
+    from apc.index.narrative import index_document
+    from apc.llm.client import PostgresLedger
+    from apc.llm.embeddings import EmbeddingClient
+
+    s = settings or get_settings()
+    ledger = PostgresLedger(s.psycopg_conninfo)
+    try:
+        with connect(s) as conn:
+            summary = index_document(
+                document_id,
+                conn=conn,
+                store=ObjectStore.from_settings(s),
+                embedder=EmbeddingClient.from_settings(s, ledger),
+            )
+    finally:
+        ledger.close()
+    return asdict(summary)
+
+
 def run_validate(tickers: list[str] | None = None, *, settings: Settings | None = None) -> dict:
     from apc.validate.service import validate
 

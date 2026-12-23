@@ -54,6 +54,12 @@ class Settings(BaseSettings):
     embedding_base_url: str = "http://localhost:11434/v1"
     embedding_model: str = "nomic-embed-text"
     embedding_dim: int = Field(default=768, ge=8)
+    embedding_api_key: SecretStr = SecretStr("")
+    embedding_price_per_mtok: float = Field(default=0.0, ge=0)
+    embedding_timeout_seconds: float = Field(default=60.0, gt=0)
+    # nomic-embed-text expects task prefixes; set both to "" for models that don't.
+    embedding_doc_prefix: str = "search_document: "
+    embedding_query_prefix: str = "search_query: "
 
     # Hard daily cap across all LLM and embedding calls, checked before each call.
     daily_spend_cap_usd: float = Field(default=0.50, ge=0)
