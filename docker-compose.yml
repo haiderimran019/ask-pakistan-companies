@@ -54,6 +54,31 @@ services:
         limits:
           memory: 512m
 
+  # One-off pipeline commands (apc CLI + Tesseract), e.g.
+  #   docker compose run --rm pipeline ingest
+  pipeline:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: infra/docker/pipeline.Dockerfile
+    image: apc-pipeline:dev
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      S3_ENDPOINT_URL: http://minio:9000
+    volumes:
+      - ./data:/app/data # manifest.csv is updated with hashes and download dates
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+
 volumes:
   pgdata:
   miniodata:

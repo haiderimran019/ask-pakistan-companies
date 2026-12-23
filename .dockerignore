@@ -1,0 +1,13 @@
+.git
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.env
+.env.*
+data/raw
+data/parsed
+node_modules
+apps/web/.next
+dbt/target
+*.pdf

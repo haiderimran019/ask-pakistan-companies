@@ -18,12 +18,17 @@ from __future__ import annotations
 
 import calendar
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 
 import pypdfium2 as pdfium
 
 from apc.manifest import Company
+
+CoverOcr = Callable[[bytes, int], str]
+"""(pdf_bytes, page_index) -> OCR text of that page."""
+OCR_COVER_PAGES = 4
 
 MIN_TEXT_CHARS = 300
 
@@ -96,7 +101,13 @@ def check_text(text: str, company: Company, fiscal_year: int) -> tuple[IdentityS
     return IdentityStatus.VERIFIED, f"name and FY{fiscal_year} year end found"
 
 
-def check_identity(data: bytes, company: Company, fiscal_year: int) -> IdentityResult:
+def check_identity(
+    data: bytes, company: Company, fiscal_year: int, *, cover_ocr: CoverOcr | None = None
+) -> IdentityResult:
     text, n = first_pages_text(data)
     status, detail = check_text(text, company, fiscal_year)
+    if status == IdentityStatus.UNVERIFIABLE and cover_ocr is not None:
+        ocr_text = "\n".join(cover_ocr(data, i) for i in range(min(n, OCR_COVER_PAGES)))
+        status, detail = check_text(ocr_text, company, fiscal_year)
+        detail = f"{detail} (via OCR of first {min(n, OCR_COVER_PAGES)} pages)"
     return IdentityResult(status, detail, n)

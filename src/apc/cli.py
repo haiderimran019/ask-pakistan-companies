@@ -44,11 +44,37 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="register even if the cover pages cannot confirm company and year (scanned PDFs)",
     )
+
+    pa = sub.add_parser("parse", help="extract words and boxes from registered documents")
+    _add_document_selector(pa)
+    pa.add_argument("--no-ocr", action="store_true", help="never run OCR (pages are quarantined)")
     return parser
+
+
+def _add_document_selector(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--document", action="append", help="document id (repeatable)")
+    p.add_argument("--ticker", action="append", help="limit to ticker (repeatable)")
+    p.add_argument("--fiscal-year", type=int, action="append", help="limit to year (repeatable)")
+
+
+def _select_documents(conn, args: argparse.Namespace) -> list[dict]:
+    """Current (non-superseded) documents matching --document/--ticker/--fiscal-year."""
+    return conn.execute(
+        """SELECT d.document_id::text AS document_id, c.ticker, d.fiscal_year
+             FROM ops.source_document d JOIN ops.company c USING (company_id)
+            WHERE d.status <> 'superseded'
+              AND (%(docs)s::text[] IS NULL OR d.document_id::text = ANY(%(docs)s))
+              AND (%(tickers)s::text[] IS NULL OR c.ticker = ANY(%(tickers)s))
+              AND (%(years)s::int[] IS NULL OR d.fiscal_year = ANY(%(years)s))
+            ORDER BY c.ticker, d.fiscal_year""",
+        {"docs": args.document, "tickers": args.ticker, "years": args.fiscal_year},
+    ).fetchall()
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)  # progress shows up even when piped
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
@@ -60,6 +86,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "manifest-validate": _cmd_manifest_validate,
         "ingest": _cmd_ingest,
         "ingest-file": _cmd_ingest_file,
+        "parse": _cmd_parse,
     }[args.command]
     return handler(args)
 
@@ -83,6 +110,13 @@ def _load_validated():
     rows = load_manifest(s.manifest_path)
     validate_manifest(rows, companies)
     return s, companies, rows
+
+
+def _cover_ocr():
+    """OCR for scanned report covers in the identity check, if Tesseract is installed."""
+    from apc.parse.ocr import tesseract_available, tesseract_cover_text
+
+    return tesseract_cover_text if tesseract_available() else None
 
 
 def _cmd_manifest_validate(args: argparse.Namespace) -> int:
@@ -113,6 +147,7 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
     ]
     store = ObjectStore.from_settings(s)
     store.ensure_bucket()
+    cover_ocr = _cover_ocr()
     by_key = {r.key: r for r in rows}
     counts: dict[str, int] = {}
     blocked = []
@@ -124,6 +159,7 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
             timeout=s.http_timeout_seconds,
             max_attempts=s.http_max_attempts,
             max_bytes=s.http_max_bytes,
+            deadline_seconds=s.http_deadline_seconds,
         ) as client,
     ):
         sync_companies(conn, companies)
@@ -136,6 +172,7 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
                 store=store,
                 client=client,
                 refresh=args.refresh,
+                cover_ocr=cover_ocr,
             )
             by_key[row.key] = result.row
             write_manifest(s.manifest_path, by_key.values())  # save progress after every file
@@ -184,11 +221,43 @@ def _cmd_ingest_file(args: argparse.Namespace) -> int:
             conn=conn,
             store=store,
             skip_identity=args.skip_identity_check,
+            cover_ocr=_cover_ocr(),
         )
     by_key[result.row.key] = result.row
     write_manifest(s.manifest_path, by_key.values())
     print(f"{args.ticker} FY{args.fiscal_year}: {result.outcome.value}")
     return EXIT_OK
+
+
+def _cmd_parse(args: argparse.Namespace) -> int:
+    from apc.config import get_settings
+    from apc.db import connect
+    from apc.parse.ocr import tesseract_available, tesseract_ocr
+    from apc.parse.service import parse_document
+    from apc.storage import ObjectStore
+
+    s = get_settings()
+    store = ObjectStore.from_settings(s)
+    ocr = None if args.no_ocr or not tesseract_available() else tesseract_ocr
+    if ocr is None and not args.no_ocr:
+        print("note: tesseract not found; pages needing OCR will be quarantined", file=sys.stderr)
+    failed = 0
+    with connect(s) as conn:
+        docs = _select_documents(conn, args)
+        if not docs:
+            print("no matching documents", file=sys.stderr)
+            return EXIT_FAILED
+        for d in docs:
+            try:
+                r = parse_document(d["document_id"], conn=conn, store=store, ocr=ocr)
+                print(
+                    f"{d['ticker']} FY{d['fiscal_year']}: {r.pages} pages "
+                    f"(native {r.native}, ocr {r.ocr}, missing {r.missing})"
+                )
+            except Exception as e:
+                failed += 1
+                print(f"{d['ticker']} FY{d['fiscal_year']}: FAILED {e}", file=sys.stderr)
+    return EXIT_FAILED if failed else EXIT_OK
 
 
 if __name__ == "__main__":

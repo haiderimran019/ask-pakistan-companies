@@ -160,12 +160,13 @@ def test_owner_provided_file_resolves_the_block(setup, store, client, site, tmp_
     assert open_quarantine(setup) == []
 
 
-def test_wrong_document_fails_identity_check_and_stores_nothing(setup, store, client, site):
+def test_wrong_document_is_kept_in_quarantine_but_not_registered(setup, store, client, site):
     site.serve(URL, annual_report_pdf("Lucky Cement Limited", 2026))  # wrong company
     result = ingest_row(manifest_row(), PIOC, conn=setup, store=store, client=client)
     assert result.outcome == Outcome.FAILED and result.reason == "identity_mismatch"
     assert documents(setup) == []
-    assert not list(store._s3.list_objects_v2(Bucket=store.bucket).get("Contents", []))
+    keys = [o["Key"] for o in store._s3.list_objects_v2(Bucket=store.bucket).get("Contents", [])]
+    assert len(keys) == 1 and keys[0].startswith("quarantine/PIOC/2026/")  # nothing in raw/
 
 
 def test_newer_report_at_old_years_url_is_rejected(setup, store, client, site):

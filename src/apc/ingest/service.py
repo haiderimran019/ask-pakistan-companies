@@ -27,14 +27,15 @@ import psycopg
 from apc import db
 from apc.ingest.http import (
     DownloadBlockedError,
+    DownloadTimeoutError,
     NotAPdfError,
     PoliteClient,
     TooLargeError,
     TransientHTTPError,
 )
-from apc.ingest.identity import IdentityStatus, check_identity
+from apc.ingest.identity import CoverOcr, IdentityStatus, check_identity
 from apc.manifest import AcquiredVia, Company, ManifestRow, ManifestStatus
-from apc.storage import ObjectStore, raw_pdf_key
+from apc.storage import ObjectStore, quarantine_pdf_key, raw_pdf_key
 
 log = logging.getLogger(__name__)
 STAGE = "ingest"
@@ -85,6 +86,7 @@ def ingest_row(
     store: ObjectStore,
     client: PoliteClient,
     refresh: bool = False,
+    cover_ocr: CoverOcr | None = None,
 ) -> IngestResult:
     """Fetch one manifest row. Never raises for expected failures: they are quarantined."""
     subject = subject_of(row)
@@ -103,6 +105,8 @@ def ingest_row(
         return _fail(conn, run_id, row, Outcome.FAILED, "not_a_pdf", str(e))
     except TooLargeError as e:
         return _fail(conn, run_id, row, Outcome.FAILED, "too_large", str(e))
+    except DownloadTimeoutError as e:
+        return _fail(conn, run_id, row, Outcome.FAILED, "download_timeout", str(e))
     except (TransientHTTPError, httpx.HTTPError) as e:
         return _fail(conn, run_id, row, Outcome.FAILED, "http_error", str(e))
 
@@ -123,6 +127,7 @@ def ingest_row(
         store=store,
         run_id=run_id,
         final_url=fetched.final_url,
+        cover_ocr=cover_ocr,
     )
 
 
@@ -134,6 +139,7 @@ def ingest_local_file(
     conn: psycopg.Connection,
     store: ObjectStore,
     skip_identity: bool = False,
+    cover_ocr: CoverOcr | None = None,
 ) -> IngestResult:
     """Register a file a human supplied after a blocked download. Original stays unchanged."""
     data = path.read_bytes()
@@ -151,6 +157,7 @@ def ingest_local_file(
         run_id=run_id,
         final_url=None,
         skip_identity=skip_identity,
+        cover_ocr=cover_ocr,
     )
 
 
@@ -164,13 +171,14 @@ def register_bytes(
     run_id: str,
     final_url: str | None,
     skip_identity: bool = False,
+    cover_ocr: CoverOcr | None = None,
 ) -> IngestResult:
     sha = hashlib.sha256(data).hexdigest()
     subject = subject_of(row)
     now = datetime.now(UTC)
 
     try:
-        identity = check_identity(data, company, row.fiscal_year)
+        identity = check_identity(data, company, row.fiscal_year, cover_ocr=cover_ocr)
     except Exception as e:  # pdfium could not open it: corrupt or encrypted
         return _fail(
             conn, run_id, row, Outcome.FAILED, "unreadable_pdf", f"{type(e).__name__}: {e}"
@@ -181,7 +189,13 @@ def register_bytes(
             if identity.status == IdentityStatus.MISMATCH
             else "identity_unverifiable"
         )
-        return _fail(conn, run_id, row, Outcome.FAILED, reason, f"{identity.detail} (sha256 {sha})")
+        # Keep the bytes (write-once, outside raw/) so a human can inspect them without a
+        # second download; nothing is registered.
+        qkey = quarantine_pdf_key(row.ticker, row.fiscal_year, sha)
+        store.put_immutable(qkey, data, content_type="application/pdf")
+        return _fail(
+            conn, run_id, row, Outcome.FAILED, reason, f"{identity.detail}; kept at {qkey}"
+        )
 
     existing = _document_by_sha(conn, sha)
     if existing is not None:
