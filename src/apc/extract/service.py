@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
+from dataclasses import dataclass
 
 import psycopg
 
 from apc import db
+from apc.extract.rows import parse_statement_rows
+from apc.extract.rules import EXTRACTOR_VERSION, Candidate, StatementRows, apply_rules
 from apc.extract.statements import (
     DETECTOR_VERSION,
     Basis,
@@ -26,7 +30,8 @@ REQUIRED = (StatementType.BALANCE_SHEET, StatementType.PROFIT_OR_LOSS)
 
 def _document(conn: psycopg.Connection, document_id: str) -> dict:
     doc = conn.execute(
-        """SELECT d.document_id, d.fiscal_year, d.parsed_object_key, c.ticker
+        """SELECT d.document_id, d.fiscal_year, d.parsed_object_key, d.company_id, c.ticker,
+                  c.fy_end_month
              FROM ops.source_document d JOIN ops.company c USING (company_id)
             WHERE d.document_id = %s""",
         (document_id,),
@@ -133,3 +138,167 @@ def detect_sections(
         {k.value: f"p{v.page_start}-{v.page_end}" for k, v in primary.items()},
     )
     return primary
+
+
+Fallback = Callable[[list[str], dict[StatementType, StatementRows], int, int], list[Candidate]]
+"""(missing metrics, statement rows, fiscal_year, fy_end_month) -> grounded candidates"""
+
+
+@dataclass(frozen=True)
+class ExtractSummary:
+    document_id: str
+    candidates: int
+    by_method: dict[str, int]
+    missing: list[str]
+    needs_review: int
+
+
+def _statement_rows(
+    pages: list[ParsedPage], primary: dict[StatementType, StatementSection], fiscal_year: int
+) -> dict[StatementType, StatementRows]:
+    by_no = {p.page_no: p for p in pages}
+    out = {}
+    for stype, section in primary.items():
+        if section.unit_scale is None:
+            continue  # quarantined as unit_scale_unknown; no facts without a unit
+        sp = [by_no[n] for n in section.pages if n in by_no]
+        out[stype] = StatementRows(stype, section.unit_scale, parse_statement_rows(sp, fiscal_year))
+    return out
+
+
+def save_candidates(
+    conn: psycopg.Connection,
+    doc: dict,
+    candidates: list[Candidate],
+    run_id: str,
+    basis: Basis = Basis.UNCONSOLIDATED,
+) -> int:
+    """Replace this document's candidates for the current extractor version. Returns the
+    number flagged needs_review. Must run inside a transaction."""
+    conn.execute(
+        "DELETE FROM ops.fact_candidate WHERE document_id = %s AND extractor_version = %s",
+        (doc["document_id"], EXTRACTOR_VERSION),
+    )
+    review = 0
+    rows = []
+    for c in candidates:
+        status = "needs_review" if (c.notes or c.method == "absent_line") else "extracted"
+        review += status == "needs_review"
+        x0, top, x1, bottom = c.bbox if c.bbox else (None, None, None, None)
+        rows.append(
+            (
+                doc["document_id"],
+                doc["company_id"],
+                c.metric_code,
+                c.fiscal_year,
+                c.period_end,
+                c.column_role,
+                basis.value,
+                c.statement_type.value,
+                c.raw_label,
+                c.raw_text,
+                c.value_as_printed,
+                c.unit_scale,
+                c.normalized_value,
+                c.restated,
+                c.page_no,
+                c.line_no,
+                x0,
+                top,
+                x1,
+                bottom,
+                c.method,
+                EXTRACTOR_VERSION,
+                round(c.confidence, 3),
+                status,
+                c.notes,
+                run_id,
+            )
+        )
+    with conn.cursor() as cur:
+        cur.executemany(
+            """INSERT INTO ops.fact_candidate (document_id, company_id, metric_code, fiscal_year,
+                   period_end, column_role, basis, statement_type, raw_label, raw_text,
+                   value_as_printed, unit_scale, normalized_value, restated_flag, page_no,
+                   line_no, bbox_x0, bbox_top, bbox_x1, bbox_bottom, extraction_method,
+                   extractor_version, confidence, status, notes, run_id)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                       %s, %s, %s, %s, %s, %s, %s, %s)""",
+            rows,
+        )
+    return review
+
+
+def extract_document(
+    document_id: str,
+    *,
+    conn: psycopg.Connection,
+    store: ObjectStore,
+    fallback: Fallback | None = None,
+    pages: list[ParsedPage] | None = None,
+) -> ExtractSummary:
+    doc = _document(conn, document_id)
+    run_id = db.start_run(conn, STAGE, document_id=document_id)
+    conn.commit()
+    try:
+        pages = pages if pages is not None else load_parsed(store, document_id)
+        fy = doc["fiscal_year"]
+        sections = find_statements(pages, fy)
+        with conn.transaction():
+            primary = save_sections(conn, document_id, sections)
+            statements = _statement_rows(pages, primary, fy)
+            result = apply_rules(statements, fy, doc["fy_end_month"])
+            candidates, missing = result.candidates, result.missing
+            if missing and fallback is not None and statements:
+                found = fallback(missing, statements, fy, doc["fy_end_month"])
+                candidates = candidates + found
+                got = {c.metric_code for c in found}
+                missing = [m for m in missing if m not in got]
+            review = save_candidates(conn, doc, candidates, run_id)
+            current = {c.metric_code for c in candidates if c.column_role == "current"}
+            for metric in sorted(current | set(missing)):
+                subject = f"{document_id}#{metric}"
+                if metric in missing:
+                    db.quarantine(
+                        conn,
+                        stage=STAGE,
+                        subject=subject,
+                        document_id=document_id,
+                        reason_code="metric_not_found",
+                        detail=f"no rule{' or LLM fallback' if fallback else ''} found {metric}",
+                    )
+                else:
+                    db.resolve_quarantine(
+                        conn,
+                        stage=STAGE,
+                        subject=subject,
+                        resolution="extracted",
+                        reason_code="metric_not_found",
+                    )
+            conn.execute(
+                """UPDATE ops.source_document
+                      SET status = CASE WHEN status IN ('registered', 'parsed') THEN 'extracted'
+                                        ELSE status END, updated_at = now()
+                    WHERE document_id = %s""",
+                (document_id,),
+            )
+            by_method: dict[str, int] = {}
+            for c in candidates:
+                by_method[c.method] = by_method.get(c.method, 0) + 1
+            summary = ExtractSummary(document_id, len(candidates), by_method, missing, review)
+            db.finish_run(conn, run_id, "succeeded", detail=summary.__dict__)
+        log.info("%s FY%s: %s", doc["ticker"], fy, summary)
+        return summary
+    except Exception as e:
+        conn.rollback()
+        db.quarantine(
+            conn,
+            stage=STAGE,
+            subject=document_id,
+            document_id=document_id,
+            reason_code="extract_error",
+            detail=f"{type(e).__name__}: {e}",
+        )
+        db.finish_run(conn, run_id, "failed", error=str(e))
+        conn.commit()
+        raise

@@ -89,3 +89,46 @@ def store() -> Iterator[ObjectStore]:
         for obj in page.get("Contents", []):
             client.delete_object(Bucket=bucket, Key=obj["Key"])
     client.delete_bucket(Bucket=bucket)
+
+
+from datetime import date  # noqa: E402
+
+from apc import db as _db  # noqa: E402
+from apc.ingest.service import register_bytes, sync_companies  # noqa: E402
+from apc.manifest import Company, ManifestRow  # noqa: E402
+from tests.pdf_factory import annual_report_pdf  # noqa: E402
+
+KOHC = Company(
+    ticker="KOHC",
+    legal_name="Kohat Cement Company Limited",
+    fy_end_month=6,
+    website="kohatcement.com",
+    psx_url="https://dps.psx.com.pk/company/KOHC",
+    aliases="Kohat Cement",
+)
+
+
+@pytest.fixture
+def kohc_doc(conn, store):
+    sync_companies(conn, {"KOHC": KOHC})
+    row = ManifestRow(
+        ticker="KOHC",
+        fiscal_year=2026,
+        period_end=date(2026, 6, 30),
+        source_url="https://www.kohatcement.com/ar.pdf",
+    )
+    run_id = _db.start_run(conn, "ingest", subject="KOHC/2026/annual_report")
+    doc = register_bytes(
+        row,
+        KOHC,
+        annual_report_pdf("Kohat Cement Company Limited", 2026),
+        conn=conn,
+        store=store,
+        run_id=run_id,
+        final_url=None,
+    ).document_id
+    conn.execute(
+        "UPDATE ops.source_document SET parsed_object_key = 'x' WHERE document_id = %s", (doc,)
+    )
+    conn.commit()
+    return doc

@@ -48,6 +48,9 @@ def build_parser() -> argparse.ArgumentParser:
     pa = sub.add_parser("parse", help="extract words and boxes from registered documents")
     _add_document_selector(pa)
     pa.add_argument("--no-ocr", action="store_true", help="never run OCR (pages are quarantined)")
+
+    ex = sub.add_parser("extract", help="find statements and extract metric candidates")
+    _add_document_selector(ex)
     return parser
 
 
@@ -87,6 +90,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "ingest": _cmd_ingest,
         "ingest-file": _cmd_ingest_file,
         "parse": _cmd_parse,
+        "extract": _cmd_extract,
     }[args.command]
     return handler(args)
 
@@ -253,6 +257,33 @@ def _cmd_parse(args: argparse.Namespace) -> int:
                 print(
                     f"{d['ticker']} FY{d['fiscal_year']}: {r.pages} pages "
                     f"(native {r.native}, ocr {r.ocr}, missing {r.missing})"
+                )
+            except Exception as e:
+                failed += 1
+                print(f"{d['ticker']} FY{d['fiscal_year']}: FAILED {e}", file=sys.stderr)
+    return EXIT_FAILED if failed else EXIT_OK
+
+
+def _cmd_extract(args: argparse.Namespace) -> int:
+    from apc.config import get_settings
+    from apc.db import connect
+    from apc.extract.service import extract_document
+    from apc.storage import ObjectStore
+
+    s = get_settings()
+    store = ObjectStore.from_settings(s)
+    failed = 0
+    with connect(s) as conn:
+        docs = [d for d in _select_documents(conn, args)]
+        if not docs:
+            print("no matching documents", file=sys.stderr)
+            return EXIT_FAILED
+        for d in docs:
+            try:
+                r = extract_document(d["document_id"], conn=conn, store=store)
+                print(
+                    f"{d['ticker']} FY{d['fiscal_year']}: {r.candidates} candidates "
+                    f"{r.by_method}; needs review {r.needs_review}; missing {r.missing or '-'}"
                 )
             except Exception as e:
                 failed += 1
