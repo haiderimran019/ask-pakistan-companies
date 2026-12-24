@@ -1,95 +1,70 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import snapshot from "../src/data/snapshot.json";
 
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
-async function axe(page: import("@playwright/test").Page) {
+async function axe(page: Page) {
   const r = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 }
 
-test("empty state offers example questions and passes axe", async ({ page }) => {
+const first = snapshot.companies[0];
+const cited = snapshot.facts.find((f) => f.value_pkr && f.citations.length > 0);
+
+test("the dashboard shows counts, the chart and the table, and passes axe", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Ask Pakistan/);
-  await expect(page.getByRole("button", { name: "Ask", exact: true })).toBeDisabled();
-  await expect(page.getByRole("heading", { name: "Try one of these" })).toBeVisible();
-  await axe(page);
-});
-
-test("an answer shows status, table, citations and opens the source beside it", async ({ page }) => {
-  await page.setViewportSize({ width: 1400, height: 900 });
-  await page.goto("/");
-  await page.getByLabel("Your question").fill("Which company had the highest revenue?");
-  await page.getByRole("button", { name: "Ask", exact: true }).click();
-  await expect(page.getByText("Partly answered")).toBeVisible();
-  const table = page.getByRole("table", { name: "Figures behind the answer" });
-  await expect(table.getByRole("rowheader", { name: /Example Cement B/ })).toBeVisible();
-  await expect(table.getByText("pending review")).toBeVisible();
-  await axe(page);
-
-  const cite = page.getByRole("button", { name: /^Source c1: Example Cement A FY2026 report, page 1/ }).first();
-  await cite.click();
-  const viewer = page.getByRole("complementary", { name: /Example Cement A FY2026 report, page 1/ });
-  await expect(viewer).toBeVisible();
-  await expect(viewer.getByText("1,000,000")).toBeVisible();
-  await expect(viewer.locator("canvas")).toBeVisible();
-  await expect(cite).toHaveAttribute("aria-current", "true");
-  await viewer.getByRole("button", { name: /Close/ }).click();
-  await expect(viewer).toBeHidden();
-  await expect(cite).toBeFocused();
-
-  // Escape closes the side panel too, and focus goes back to the citation.
-  await cite.click();
-  await expect(viewer).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(viewer).toBeHidden();
-  await expect(cite).toBeFocused();
-});
-
-test("at narrow widths the source opens as a modal dialog", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await page.getByLabel("Your question").fill("highest revenue");
-  await page.keyboard.press("Enter");
-  await page.getByRole("button", { name: /^Source c1/ }).first().click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
-});
-
-test("a refusal is shown as not answered", async ({ page }) => {
-  await page.goto("/");
-  await page.getByLabel("Your question").fill("give me advice");
-  await page.getByRole("button", { name: "Ask", exact: true }).click();
-  await expect(page.getByText("Not answered")).toBeVisible();
-  await expect(page.getByText("I can't give investment advice.")).toBeVisible();
-});
-
-test("rate limiting and failures are announced with a way forward", async ({ page }) => {
-  await page.goto("/");
-  await page.getByLabel("Your question").fill("busy please");
-  await page.getByRole("button", { name: "Ask", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("Too many questions");
-  await expect(page.getByRole("button", { name: /Wait \d+s/ })).toBeDisabled();
-
-  await page.goto("/");
-  await page.getByLabel("Your question").fill("broken please");
-  await page.getByRole("button", { name: "Ask", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("Something went wrong");
-  await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
-});
-
-test("health page shows live figures and pending gold labels, and passes axe", async ({ page }) => {
-  await page.goto("/health");
-  await expect(page.getByRole("heading", { level: 1, name: "System health" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Health" })).toHaveAttribute(
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/cement companies/);
+  await expect(page.getByRole("heading", { name: "Figures validated" })).toBeVisible();
+  const metrics = page.getByRole("navigation", { name: "Metric" });
+  await expect(metrics.getByRole("link", { name: "Revenue", exact: true })).toHaveAttribute("aria-current", "page");
+  const table = page.getByRole("table", { name: "Revenue by company and fiscal year" });
+  await expect(table.getByRole("rowheader")).toHaveCount(snapshot.companies.length);
+  await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Dashboard" })).toHaveAttribute(
     "aria-current",
     "page",
   );
-  await expect(page.getByRole("heading", { name: "Open pipeline failures" })).toBeVisible();
-  await expect(page.getByText("metric_not_found")).toBeVisible();
-  await expect(page.getByText("pending gold labels").first()).toBeVisible();
-  await expect(page.getByText("not run yet").first()).toBeVisible();
   await axe(page);
+});
+
+test("each metric has its own view", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Metric" }).getByRole("link", { name: "Total debt", exact: true }).click();
+  await expect(page).toHaveURL(/\/metrics\/total_debt$/);
+  await expect(page.getByRole("table", { name: "Total debt by company and fiscal year" })).toBeVisible();
+  await axe(page);
+});
+
+test("a validated figure links to its page in the original report", async ({ page }) => {
+  test.skip(!cited, "no validated figure in this snapshot");
+  await page.goto(`/companies/${cited!.ticker}`);
+  const doc = snapshot.documents.find((d) => d.id === cited!.citations[0].doc)!;
+  const link = page.locator(`a[href="${doc.url}#page=${cited!.citations[0].page}"]`).first();
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAccessibleName(/^p\. \d+ ?, .* report, page \d+: .*, printed as .*, opens the original PDF$/);
+});
+
+test("a company page lists figures, sources and reports, and passes axe", async ({ page }) => {
+  await page.goto(`/companies/${first.ticker}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(first.name);
+  await expect(page.getByRole("heading", { name: "Annual reports" })).toBeVisible();
+  await axe(page);
+});
+
+test("the coverage page passes axe and marks its nav link", async ({ page }) => {
+  await page.goto("/coverage");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Coverage");
+  await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Coverage" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(page.getByRole("region", { name: "Annual reports" }).getByRole("table")).toBeVisible();
+  await axe(page);
+});
+
+test("at narrow widths nothing overflows the page", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
 });

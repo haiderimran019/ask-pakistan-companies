@@ -73,7 +73,7 @@ jobs:
         run: docker compose logs --no-color | tail -200
 
   web:
-    name: web lint, typecheck, build
+    name: web lint, typecheck, build, e2e
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -94,5 +94,11 @@ jobs:
         run: pnpm lint
       - name: Typecheck
         run: pnpm typecheck
+      - name: Typecheck end-to-end tests
+        run: pnpm typecheck:e2e
       - name: Build
         run: pnpm build
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      - name: End-to-end and accessibility tests
+        run: pnpm test:e2e
