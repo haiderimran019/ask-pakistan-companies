@@ -2,7 +2,7 @@
 
 A dashboard of PSX-listed cement companies' headline financials in which **every figure links to the page of the annual report it came from**. Each link opens the company's own PDF at that page.
 
-**Status:** Milestone 0 (plan, scaffold, CI). Nothing is measured yet. The results section stays empty until real evaluation runs exist.
+**Status:** live dashboard on Vercel. 90 of 150 headline figures are validated from 24 annual reports (8 of 10 companies); Attock and Lucky reports are pending or blocked downloads.
 
 ## Problem
 
@@ -16,7 +16,7 @@ This project extracts a small, verified fact base, and answers only from it:
 
 ## Live dashboard
 
-LIVE_URL_PLACEHOLDER
+**https://ask-pakistan-companies.vercel.app**
 
 A static site on Vercel, built from `apps/web/src/data/snapshot.json`. There is no server or database at run time. Pages:
 
