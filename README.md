@@ -1,8 +1,6 @@
 # Ask Pakistan's Companies
 
-Ask financial questions about PSX-listed cement companies and get answers in which **every figure links to the page of the annual report it came from**. Each link opens the PDF with the figure highlighted.
-
-> "Which companies increased profit but also took on more debt?"
+A dashboard of PSX-listed cement companies' headline financials in which **every figure links to the page of the annual report it came from**. Each link opens the company's own PDF at that page.
 
 **Status:** Milestone 0 (plan, scaffold, CI). Nothing is measured yet. The results section stays empty until real evaluation runs exist.
 
@@ -16,9 +14,26 @@ This project extracts a small, verified fact base, and answers only from it:
 - Numeric answers come from validated facts via fixed, parameterized, read-only SQL. They never come from an LLM or from vector search.
 - Every number carries a citation: document, page and bounding box.
 
-## Live demo
+## Live dashboard
 
-Not deployed yet (Milestone 7, needs approval).
+LIVE_URL_PLACEHOLDER
+
+A static site on Vercel, built from `apps/web/src/data/snapshot.json`. There is no server or database at run time. Pages:
+
+- **Dashboard** (`/`, `/metrics/<metric>`): one metric at a time, ranked for the latest year, with a table of every company and year.
+- **Company** (`/companies/<ticker>`): all five metrics by year, the exact printed line behind each figure, and the source reports.
+- **Coverage** (`/coverage`): which reports were read, which statements were found, and how many figures passed validation.
+
+Only validated figures carry a value. A figure pending review, failing a check or not found is shown as empty, with its reason.
+
+### Refreshing the data
+
+```bash
+uv run apc snapshot      # polite downloads, SHA-256 checked against data/manifest.csv
+git add apps/web/src/data/snapshot.json && git commit -m "data: refresh snapshot" && git push
+```
+
+`apc snapshot` runs the same parse, statement detection, rules and validation checks as the pipeline, without Postgres, MinIO or an LLM. Downloads are cached in `data/cache/` and parsed pages in `data/parsed/` (both gitignored). A push to `main` redeploys the site.
 
 ## Architecture
 
@@ -33,9 +48,10 @@ flowchart LR
   V -->|fail| Q[(quarantine)]
   L --> D[dbt → analytics.*]
   P --> N[narrative chunks → pgvector]
-  D --> A[FastAPI<br/>read-only role]
+  D --> A[FastAPI<br/>read-only role, local]
   N --> A
-  A --> W[Next.js UI<br/>table · citations · PDF viewer · /health]
+  V --> S[apc snapshot<br/>validated facts → JSON]
+  S --> W[Next.js dashboard on Vercel<br/>chart · table · source links · /coverage]
   subgraph Airflow 3
     I
     P

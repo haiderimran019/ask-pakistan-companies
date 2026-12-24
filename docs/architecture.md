@@ -13,10 +13,17 @@ manifest →  │ ingest → parse → extract → validate → load → dbt bui
        S3 store (raw/ parsed/)   Postgres 18 + pgvector
        immutable PDFs by sha256  ops.* (pipeline writes)  analytics.* (dbt)
                                                      │ read-only role
-                                        FastAPI ─────┘  ← LLM/embeddings (configurable)
-                                           │
-                                     Next.js UI (ask · table · PDF viewer · /health)
+                                        FastAPI ─────┘  ← LLM/embeddings (configurable, local)
+
+  apc snapshot: the same parse → rules → validate, without the database
+       │  apps/web/src/data/snapshot.json
+       ▼
+  Next.js static dashboard on Vercel (chart · table · source links · /coverage)
 ```
+
+The public site is static: `apc snapshot` writes the validated facts and their citations to JSON, the dashboard
+is built from it, and each citation opens the company's own PDF at the printed page. The FastAPI service and the
+question-answering flow remain a local pipeline and are not deployed.
 
 **Repo layout:** `src/apc/` holds one Python package with modules `ingest, parse, extract, validate, store, index, qa, llm, api`. The rest:
 - `dags/`, `dbt/`, `apps/web/`
@@ -50,7 +57,7 @@ manifest →  │ ingest → parse → extract → validate → load → dbt bui
    - assets = equity + liabilities (±0.5%)
    - the current-year figure matches the prior-year comparative in the next year's report (detects restatements)
    - debt components add up to the stated subtotals
-5. **Quarantine:** every failure becomes a row with `stage`, `reason_code` and `detail`. Nothing is dropped silently, and quarantine counts appear on `/health`.
+5. **Quarantine:** every failure becomes a row with `stage`, `reason_code` and `detail`. Nothing is dropped silently, and the dashboard's `/coverage` page shows each figure's status and reason.
 6. **Model (dbt):** staging → dimensions → `fct_financial_fact`, with tests and docs.
 7. **Index:** narrative pages (directors' report, chairman's review) are split into chunks with document, page and section metadata, then embedded into pgvector (HNSW).
 

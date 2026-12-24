@@ -57,3 +57,17 @@ By arithmetic. The row is accepted only if, in both years, it equals exactly the
 
 **Why doesn't the end-to-end test assert the extracted values?**
 The gold values are labelled by a human, and showing predictions first would bias the labelling. So the test checks the report against itself: both columns are found by rules, every box holds the cited word, the balance sheet balances, and a re-run changes nothing.
+
+## Milestone 7: a static dashboard on Vercel
+
+**Why a static dashboard instead of deploying the question-answering app?**
+The answers need Postgres, pgvector and an LLM. Hosting those costs money every month and needs secrets. Most visitors want the comparison table anyway. So the public site ships only what can't go wrong: validated facts, baked into a JSON file at build time, with no server or database. The question-answering flow still runs locally.
+
+**How is the snapshot built without the database?**
+`apc snapshot` calls the pipeline's own functions (parse, statement detection, rules, validation checks) on each PDF. Then it groups the facts the way the dbt model does: the current-year column of each year's own report; total debt only when all four components are printed; a restatement only when the next year's comparative is fully validated. Each download is checked against the SHA-256 recorded at ingestion, so a changed file is refused rather than silently used.
+
+**Why are some cells empty?**
+A value is shown only when every check passed. A line that needs review, failed a check or wasn't found is shown empty with its reason, and still links to where to look. An empty cell is honest; a guessed number isn't.
+
+**Why link to the company's PDF instead of showing the page?**
+The reports aren't redistributed. Each citation opens the original file at `#page=N` and shows the exact printed text and label, so anyone can check the figure in the source.
