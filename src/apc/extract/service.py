@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import psycopg
 
@@ -163,6 +163,9 @@ def _statement_rows(
         if section.unit_scale is None:
             continue  # quarantined as unit_scale_unknown; no facts without a unit
         sp = [by_no[n] for n in section.pages if n in by_no]
+        if section.x_range is not None:  # one of two statements printed side by side
+            x0, x1 = section.x_range
+            sp = [replace(p, words=[w for w in p.words if x0 <= w.x0 < x1]) for p in sp]
         out[stype] = StatementRows(stype, section.unit_scale, parse_statement_rows(sp, fiscal_year))
     return out
 

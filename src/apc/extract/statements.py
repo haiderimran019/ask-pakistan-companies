@@ -16,16 +16,20 @@ The basis comes from the heading: "consolidated" -> consolidated; "unconsolidate
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 
 from apc.extract.numbers import detect_unit_scale, parse_number
 from apc.parse.pdf import ParsedPage, Word, words_to_text
 
-DETECTOR_VERSION = "statements-v1"
+DETECTOR_VERSION = "statements-v2"
 HEADING_FRACTION = 0.30
 MIN_NUMBERS = 12
+# A heading line printed on at least this share of a report's pages is page furniture (a
+# section tab or running header), not the page's title.
+FURNITURE_SHARE = 0.5
 
 
 class StatementType(StrEnum):
@@ -62,6 +66,7 @@ class StatementPage:
     unit_scale: int | None
     heading: str
     confidence: float
+    x_range: tuple[float, float] | None = None  # set when the page holds two statements
 
 
 @dataclass(frozen=True)
@@ -73,6 +78,7 @@ class StatementSection:
     unit_scale: int | None
     heading: str
     confidence: float
+    x_range: tuple[float, float] | None = None  # only the words with x0 in [start, end)
 
     @property
     def pages(self) -> range:
@@ -82,6 +88,60 @@ class StatementSection:
 def heading_text(page: ParsedPage) -> str:
     top = [w for w in page.words if w.top < page.height * HEADING_FRACTION]
     return words_to_text(top)
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"\s+", " ", text.lower()).strip()
+
+
+def _heading_lines(page: ParsedPage) -> list[list[Word]]:
+    """Heading-area words grouped into lines, as `words_to_text` groups them."""
+    top = [w for w in page.words if w.top < page.height * HEADING_FRACTION]
+    lines: list[list[Word]] = []
+    for w in sorted(top, key=lambda w: (round(w.top / 3.0), w.x0)):
+        if lines and abs(lines[-1][0].top - w.top) <= 3.0:
+            lines[-1].append(w)
+        else:
+            lines.append([w])
+    return lines
+
+
+def _line_key(line: list[Word]) -> str:
+    return _norm(" ".join(w.text for w in sorted(line, key=lambda w: w.x0)))
+
+
+def page_furniture(pages: list[ParsedPage]) -> frozenset[str]:
+    """Heading lines repeated on most pages that would trip the exclusion list.
+
+    Some reports print a navigation tab strip ("... Business Model  Financial Analysis
+    Governance ...") at the top of every page, statements included. Only lines that match
+    `_EXCLUDE` by themselves are returned: a running "Notes to the financial statements"
+    header split over two lines must keep excluding note pages.
+    """
+    counts: Counter[str] = Counter()
+    for p in pages:
+        counts.update({_line_key(ln) for ln in _heading_lines(p)})
+    limit = max(len(pages) * FURNITURE_SHARE, 2)
+    return frozenset(t for t, c in counts.items() if c >= limit and _EXCLUDE.search(t))
+
+
+def _without_furniture(page: ParsedPage, furniture: frozenset[str]) -> ParsedPage:
+    if not furniture:
+        return page
+    drop = {id(w) for ln in _heading_lines(page) if _line_key(ln) in furniture for w in ln}
+    return replace(page, words=[w for w in page.words if id(w) not in drop]) if drop else page
+
+
+def _year_header_top(page: ParsedPage, fiscal_year: int) -> float | None:
+    """Top of the column header: the line holding both years ("2026   2025"); a title such
+    as "For the year ended June 30, 2026" holds only one."""
+
+    def tops(year: int) -> list[float]:
+        return [w.top for w in page.words if w.text.strip("()*") == str(year)]
+
+    prior = tops(fiscal_year - 1)
+    header = [t for t in tops(fiscal_year) if any(abs(t - p) < 3 for p in prior)]
+    return min(header) if header else None
 
 
 def _basis(heading: str) -> Basis:
@@ -104,14 +164,7 @@ def header_text(page: ParsedPage, fiscal_year: int) -> str:
     only this region keeps a footnote or a note reference to "thousand" from changing it.
     """
 
-    def tops(year: int) -> list[float]:
-        return [w.top for w in page.words if w.text.strip("()*") == str(year)]
-
-    prior = tops(fiscal_year - 1)
-    # The column header is the line holding both years ("2026   2025"); a title such as
-    # "For the year ended June 30, 2026" holds only one.
-    header = [t for t in tops(fiscal_year) if any(abs(t - p) < 3 for p in prior)]
-    anchor = min(header) if header else None
+    anchor = _year_header_top(page, fiscal_year)
     limit = anchor + 30 if anchor is not None else page.height * HEADING_FRACTION
     return words_to_text([w for w in page.words if w.top <= limit])
 
@@ -119,7 +172,19 @@ def header_text(page: ParsedPage, fiscal_year: int) -> str:
 def classify_page(page: ParsedPage, fiscal_year: int) -> StatementPage | None:
     heading = heading_text(page)
     h = re.sub(r"\s+", " ", heading.lower())
-    stype = next((t for t, pat in _TITLES if pat.search(h)), None)
+    # The title is printed above the column header. Below it, "statement of profit or loss"
+    # is a row label ("items that will not be reclassified to statement of profit or loss").
+    anchor = _year_header_top(page, fiscal_year)
+    title = _norm(
+        words_to_text(
+            [
+                w
+                for w in page.words
+                if w.top < page.height * HEADING_FRACTION and (anchor is None or w.top < anchor)
+            ]
+        )
+    )
+    stype = next((t for t, pat in _TITLES if pat.search(title)), None)
     if stype is None or _EXCLUDE.search(h):
         return None
     numbers = _numeric_count(page.words)
@@ -140,6 +205,32 @@ def classify_page(page: ParsedPage, fiscal_year: int) -> StatementPage | None:
     )
 
 
+def classify_regions(
+    page: ParsedPage, fiscal_year: int, furniture: frozenset[str] = frozenset()
+) -> list[StatementPage]:
+    """Statements on one page: usually one, two on a landscape spread.
+
+    Some reports print two statements side by side on a landscape page (financial position
+    | profit or loss), each with its own title and year columns. Each half is classified on
+    its own; when the halves hold different statements both are returned, each with its
+    x-range. Otherwise the page is classified whole (a landscape balance sheet with assets
+    on one side and equity and liabilities on the other is one statement).
+    """
+    page = _without_furniture(page, furniture)
+    if page.width > page.height:
+        mid = page.width / 2
+        halves = []
+        for x0, x1 in ((0.0, mid), (mid, page.width)):
+            sub = replace(page, words=[w for w in page.words if x0 <= w.x0 < x1])
+            sp = classify_page(sub, fiscal_year)
+            halves.append(replace(sp, x_range=(x0, x1)) if sp else None)
+        a, b = halves
+        if a and b and a.statement_type != b.statement_type:
+            return [a, b]
+    sp = classify_page(page, fiscal_year)
+    return [sp] if sp else []
+
+
 def find_statements(pages: list[ParsedPage], fiscal_year: int) -> list[StatementSection]:
     """Classify pages and merge consecutive pages of the same statement into sections.
 
@@ -149,7 +240,8 @@ def find_statements(pages: list[ParsedPage], fiscal_year: int) -> list[Statement
     its continuation.
     """
     by_no = {p.page_no: p for p in pages}
-    found = [sp for p in pages if (sp := classify_page(p, fiscal_year))]
+    furniture = page_furniture(pages)
+    found = [sp for p in pages for sp in classify_regions(p, fiscal_year, furniture)]
     sections: list[StatementSection] = []
     for sp in found:
         last = sections[-1] if sections else None
@@ -157,6 +249,7 @@ def find_statements(pages: list[ParsedPage], fiscal_year: int) -> list[Statement
             last
             and last.statement_type == sp.statement_type
             and last.basis == sp.basis
+            and last.x_range == sp.x_range
             and sp.page_no == last.page_end + 1
         ):
             sections[-1] = StatementSection(
@@ -167,6 +260,7 @@ def find_statements(pages: list[ParsedPage], fiscal_year: int) -> list[Statement
                 last.unit_scale or sp.unit_scale,
                 last.heading,
                 min(last.confidence, sp.confidence),
+                last.x_range,
             )
         else:
             sections.append(
@@ -178,6 +272,7 @@ def find_statements(pages: list[ParsedPage], fiscal_year: int) -> list[Statement
                     sp.unit_scale,
                     sp.heading,
                     sp.confidence,
+                    sp.x_range,
                 )
             )
     # Untitled continuation pages of a balance sheet: the year header is repeated and the
@@ -189,6 +284,7 @@ def find_statements(pages: list[ParsedPage], fiscal_year: int) -> list[Statement
         unit = s.unit_scale
         if (
             s.statement_type == StatementType.BALANCE_SHEET
+            and s.x_range is None
             and nxt is not None
             and not any(x.page_no == end + 1 for x in found)
             and _numeric_count(nxt.words) >= MIN_NUMBERS
@@ -205,7 +301,14 @@ def find_statements(pages: list[ParsedPage], fiscal_year: int) -> list[Statement
                 unit = nxt_unit
         out.append(
             StatementSection(
-                s.statement_type, s.basis, s.page_start, end, unit, s.heading, s.confidence
+                s.statement_type,
+                s.basis,
+                s.page_start,
+                end,
+                unit,
+                s.heading,
+                s.confidence,
+                s.x_range,
             )
         )
     return out
@@ -219,8 +322,10 @@ def primary_sections(
     Primary statements are printed together (financial position, profit or loss, other
     comprehensive income, changes in equity, cash flows), while a stray table titled
     "Balance sheet" can appear anywhere. So the profit or loss statement is chosen first
-    (highest confidence, then earliest), and the balance sheet and cash flow statement are
-    the ones nearest to it, before and after it respectively.
+    (one that directly follows a balance sheet, then highest confidence, then earliest), and
+    the balance sheet and cash flow statement are the ones nearest to it, before and after
+    it respectively. A notice table or a note that quotes "statement of profit or loss" is
+    not printed right after the statement of financial position.
     """
     mine = [s for s in sections if s.basis == basis]
 
@@ -231,14 +336,25 @@ def primary_sections(
         return [s for s in mine if s.statement_type is t]
 
     out: dict[StatementType, StatementSection] = {}
-    pl = best_of(of(StatementType.PROFIT_OR_LOSS))
+    balance_sheets = of(StatementType.BALANCE_SHEET)
+
+    def follows_balance_sheet(s: StatementSection) -> bool:
+        # 0: side by side on one landscape page; up to 2: the next page or the one after.
+        return any(0 <= s.page_start - b.page_end <= 2 for b in balance_sheets)
+
+    pl = max(
+        of(StatementType.PROFIT_OR_LOSS),
+        key=lambda s: (follows_balance_sheet(s), s.confidence, -s.page_start),
+        default=None,
+    )
     if pl is None:
         for t in (StatementType.BALANCE_SHEET, StatementType.CASH_FLOW):
             if (b := best_of(of(t))) is not None:
                 out[t] = b
         return out
     out[StatementType.PROFIT_OR_LOSS] = pl
-    before = [s for s in of(StatementType.BALANCE_SHEET) if s.page_start < pl.page_start]
+    # <=: on a landscape spread the balance sheet shares the profit or loss page.
+    before = [s for s in of(StatementType.BALANCE_SHEET) if s.page_start <= pl.page_start]
     bs = max(before, key=lambda s: (s.page_start, s.confidence), default=None) or best_of(
         of(StatementType.BALANCE_SHEET)
     )

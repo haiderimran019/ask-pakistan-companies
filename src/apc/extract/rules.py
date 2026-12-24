@@ -21,7 +21,7 @@ from decimal import Decimal
 from apc.extract.rows import BBox, PageRows, Row
 from apc.extract.statements import StatementType
 
-EXTRACTOR_VERSION = "rules-v1"
+EXTRACTOR_VERSION = "rules-v2"
 
 HEADLINE = ("revenue", "profit_after_tax", "total_assets", "cash")
 DEBT_COMPONENTS = (
@@ -70,7 +70,7 @@ RULES: tuple[Rule, ...] = (
         "revenue.net_suffix",
         "revenue",
         PL,
-        r"^(sales|revenue|turnover)( from contracts? with customers)?( - | )?(- )?net\b",
+        r"^(sales|revenue|turnover)( from contracts? with customers)?( ?- ?| )?net\b",
     ),
     Rule(
         "revenue.contracts",
@@ -263,20 +263,22 @@ def grand_total(rows: list[Row], sections: frozenset[str]) -> Row | None:
     """The unlabelled grand total of one side of a balance sheet, verified by arithmetic.
 
     Many reports print the side totals without a label. A row qualifies only if it has no
-    label and, in both year columns, equals exactly the sum of the unlabelled subtotals
-    above it on the same side (at least two of them).
+    label and, in both year columns, equals exactly the sum of a run of at least two
+    unlabelled subtotals immediately above it on the same side. A run, not all of them: a
+    group subtotal (e.g. long-term investments) nests inside the non-current subtotal.
     """
     subtotals = [r for r in rows if r.section in sections and not r.label and r.cells]
     for i, cand in enumerate(subtotals):
-        prev = subtotals[:i]
-        if len(prev) < 2 or set(cand.cells) != {"current", "prior"}:
+        if set(cand.cells) != {"current", "prior"}:
             continue
-        if all(
-            all(role in p.cells for p in prev)
-            and sum(p.cells[role].value for p in prev) == cand.cells[role].value
-            for role in ("current", "prior")
-        ):
-            return cand
+        for k in range(i - 2, -1, -1):
+            prev = subtotals[k:i]
+            if all(
+                all(role in p.cells for p in prev)
+                and sum(p.cells[role].value for p in prev) == cand.cells[role].value
+                for role in ("current", "prior")
+            ):
+                return cand
     return None
 
 

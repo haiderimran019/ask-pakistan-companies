@@ -97,6 +97,23 @@ def parse_document(
                     reason_code=reason,
                     detail=p.ocr_reason or "",
                 )
+            # Pages that now have text close their earlier quarantine (e.g. a parser fix, or
+            # OCR now available), and a successful parse closes an earlier parse error.
+            conn.execute(
+                """UPDATE ops.quarantine
+                      SET resolved_at = now(), resolution = %s
+                    WHERE stage = %s AND document_id = %s AND resolved_at IS NULL
+                      AND (   (reason_code IN ('ocr_unavailable', 'ocr_failed')
+                               AND NOT subject = ANY(%s))
+                           OR (reason_code = 'parse_error' AND subject = %s))""",
+                (
+                    f"readable after re-parse ({PARSER_VERSION})",
+                    STAGE,
+                    document_id,
+                    [f"{document_id}#p{p.page_no}" for p in missing],
+                    document_id,
+                ),
+            )
             conn.execute(
                 """UPDATE ops.source_document
                       SET status = CASE WHEN status = 'registered' THEN 'parsed' ELSE status END,

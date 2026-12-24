@@ -33,6 +33,7 @@ from apc.parse.pdf import ParsedPage, Word
 
 LINE_TOLERANCE = 3.0
 MERGE_GAP = 1.5
+LABEL_JOIN_GAP = 0.5  # runs that touch with no gap ("ASSE" "TS") are one word
 BBox = tuple[float, float, float, float]
 
 _SECTIONS = [
@@ -188,6 +189,17 @@ def _merge_adjacent(words: list[Word]) -> list[Word]:
     return out
 
 
+def _join_label(words: list[Word]) -> str:
+    """Label text in reading order; runs that touch (no gap) are glued, not spaced."""
+    parts: list[tuple[str, float]] = []
+    for w in sorted(words, key=lambda w: w.x0):
+        if parts and w.x0 - parts[-1][1] <= LABEL_JOIN_GAP:
+            parts[-1] = (parts[-1][0] + w.text, w.x1)
+        else:
+            parts.append((w.text, w.x1))
+    return " ".join(t for t, _ in parts).strip()
+
+
 def _section_of(label: str) -> str | None:
     t = re.sub(r"\s+", " ", label.lower()).strip(" :")
     for name, pat in _SECTIONS:
@@ -217,6 +229,12 @@ def parse_page_rows(
                 continue
             left = [w for w in words if w.x1 <= panel.number_area_start]
             right_words = _merge_adjacent([w for w in words if w.x1 > panel.number_area_start])
+            # A note column printed close to the figures falls inside the number area, but a
+            # note reference still ends left of the current-year header, where no figure ends.
+            late_notes = [
+                w for w in right_words if looks_like_note_ref(w.text) and w.x1 < panel.current.x0
+            ]
+            right_words = [w for w in right_words if w not in late_notes]
             cells: dict[str, Cell] = {}
             stray: list[Word] = []
             for w in right_words:
@@ -237,8 +255,9 @@ def parse_page_rows(
             note_words = [w for w in left if looks_like_note_ref(w.text)]
             # A note sits after the label; a leading number like "1." is part of the label.
             note_words = [w for w in note_words if w is not left[0]] if len(left) > 1 else []
+            note_words += late_notes
             label_words = [w for w in left if w not in note_words] + stray
-            label = " ".join(w.text for w in sorted(label_words, key=lambda w: w.x0)).strip()
+            label = _join_label(label_words)
             if not cells:
                 if not label:
                     continue

@@ -19,11 +19,15 @@ from enum import StrEnum
 
 import pdfplumber
 
-PARSER_VERSION = "parse-v1"
+PARSER_VERSION = "parse-v2"
 MIN_NATIVE_CHARS = 40
 MAX_GARBLED_RATIO = 0.20
 
 _CID = re.compile(r"\(cid:\d+\)")
+# A tab character drawn in a font without a Unicode map comes out as "(cid:9)". Some reports
+# put one between every label, note and figure; it carries no text and must not make a
+# readable page look garbled (which would send it to OCR or, without OCR, drop its words).
+TAB_GLYPH = "(cid:9)"
 
 
 class TextSource(StrEnum):
@@ -98,6 +102,10 @@ def needs_ocr(words: list[Word]) -> str | None:
     return None
 
 
+def _not_tab_glyph(obj: dict) -> bool:
+    return not (obj.get("object_type") == "char" and obj.get("text") == TAB_GLYPH)
+
+
 def parse_pdf(
     data: bytes, *, ocr: OcrFn | None = None, pages: set[int] | None = None
 ) -> list[ParsedPage]:
@@ -108,7 +116,9 @@ def parse_pdf(
             page_no = i + 1
             if pages is not None and page_no not in pages:
                 continue
-            raw = page.extract_words(x_tolerance=1.5, y_tolerance=3, keep_blank_chars=False)
+            raw = page.filter(_not_tab_glyph).extract_words(
+                x_tolerance=1.5, y_tolerance=3, keep_blank_chars=False
+            )
             words = [
                 Word(
                     w["text"],

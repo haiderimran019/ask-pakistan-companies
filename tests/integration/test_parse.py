@@ -95,3 +95,27 @@ def test_ocr_fills_image_only_page(conn, store, document_id):
     summary = parse_document(document_id, conn=conn, store=store, ocr=fake_ocr)
     assert summary.ocr == 1 and summary.missing == 0
     assert pages(conn, document_id)[2]["text_source"] == TextSource.OCR.value
+
+
+def test_reparse_that_reads_a_page_resolves_its_quarantine(conn, store, document_id):
+    parse_document(document_id, conn=conn, store=store)  # page 3 has no text: quarantined
+
+    def fake_ocr(data, index, w, h):
+        return [Word("Scanned", 10, 10, 60, 22, conf=90.0)] * 30, 90.0
+
+    parse_document(document_id, conn=conn, store=store, ocr=fake_ocr)
+    q = conn.execute(
+        "SELECT subject, resolved_at IS NOT NULL AS resolved, resolution FROM ops.quarantine "
+        "WHERE stage = 'parse'"
+    ).fetchall()
+    assert len(q) == 1 and q[0]["subject"] == f"{document_id}#p3"
+    assert q[0]["resolved"] and q[0]["resolution"].startswith("readable after re-parse")
+
+
+def test_reparse_keeps_unreadable_page_open(conn, store, document_id):
+    parse_document(document_id, conn=conn, store=store)
+    parse_document(document_id, conn=conn, store=store)
+    still_open = conn.execute(
+        "SELECT count(*) AS n FROM ops.quarantine WHERE stage = 'parse' AND resolved_at IS NULL"
+    ).fetchone()["n"]
+    assert still_open == 1
