@@ -373,7 +373,6 @@ def build(
                 "period_end": period_end(r.row.fiscal_year, r.company.fy_end_month).isoformat(),
                 "label": r.row.source_label,
                 "url": r.row.source_url,
-                "sha256": r.row.sha256,
                 "status": r.status,
                 "note": r.note,
                 "pages": r.pages,
