@@ -4,14 +4,13 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 import psycopg
 
 from apc import db
 from apc.extract.fallback import FallbackResult
-from apc.extract.rows import parse_statement_rows
-from apc.extract.rules import EXTRACTOR_VERSION, Candidate, StatementRows, apply_rules
+from apc.extract.rules import EXTRACTOR_VERSION, Candidate, apply_rules, statement_rows
 from apc.extract.statements import (
     DETECTOR_VERSION,
     Basis,
@@ -154,22 +153,6 @@ class ExtractSummary:
     needs_review: int
 
 
-def _statement_rows(
-    pages: list[ParsedPage], primary: dict[StatementType, StatementSection], fiscal_year: int
-) -> dict[StatementType, StatementRows]:
-    by_no = {p.page_no: p for p in pages}
-    out = {}
-    for stype, section in primary.items():
-        if section.unit_scale is None:
-            continue  # quarantined as unit_scale_unknown; no facts without a unit
-        sp = [by_no[n] for n in section.pages if n in by_no]
-        if section.x_range is not None:  # one of two statements printed side by side
-            x0, x1 = section.x_range
-            sp = [replace(p, words=[w for w in p.words if x0 <= w.x0 < x1]) for p in sp]
-        out[stype] = StatementRows(stype, section.unit_scale, parse_statement_rows(sp, fiscal_year))
-    return out
-
-
 def save_candidates(
     conn: psycopg.Connection,
     doc: dict,
@@ -249,7 +232,7 @@ def extract_document(
         sections = find_statements(pages, fy)
         with conn.transaction():
             primary = save_sections(conn, document_id, sections)
-            statements = _statement_rows(pages, primary, fy)
+            statements = statement_rows(pages, primary, fy)
             result = apply_rules(statements, fy, doc["fy_end_month"])
             candidates, missing = result.candidates, result.missing
             reasons: dict[str, str] = {}

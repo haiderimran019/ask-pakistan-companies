@@ -14,12 +14,13 @@ from __future__ import annotations
 
 import calendar
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from decimal import Decimal
 
-from apc.extract.rows import BBox, PageRows, Row
-from apc.extract.statements import StatementType
+from apc.extract.rows import BBox, PageRows, Row, parse_statement_rows
+from apc.extract.statements import StatementSection, StatementType
+from apc.parse.pdf import ParsedPage
 
 EXTRACTOR_VERSION = "rules-v2"
 
@@ -188,6 +189,24 @@ class StatementRows:
             if p.page_no == page_no and panel < len(p.panels):
                 return p.panels[panel].prior.restated
         return False
+
+
+def statement_rows(
+    pages: list[ParsedPage], primary: dict[StatementType, StatementSection], fiscal_year: int
+) -> dict[StatementType, StatementRows]:
+    """Rows of each primary statement. A statement with no unit header is skipped: it is
+    quarantined as unit_scale_unknown, and no fact is taken without a unit."""
+    by_no = {p.page_no: p for p in pages}
+    out = {}
+    for stype, section in primary.items():
+        if section.unit_scale is None:
+            continue
+        sp = [by_no[n] for n in section.pages if n in by_no]
+        if section.x_range is not None:  # one of two statements printed side by side
+            x0, x1 = section.x_range
+            sp = [replace(p, words=[w for w in p.words if x0 <= w.x0 < x1]) for p in sp]
+        out[stype] = StatementRows(stype, section.unit_scale, parse_statement_rows(sp, fiscal_year))
+    return out
 
 
 def period_end(year: int, fy_end_month: int) -> date:
