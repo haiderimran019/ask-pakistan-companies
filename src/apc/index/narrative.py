@@ -18,7 +18,6 @@ from apc.parse.pdf import ParsedPage, Word, words_to_text
 
 log = logging.getLogger(__name__)
 
-INDEXER_VERSION = "narrative-v1"
 HEADING_FRACTION = 0.22  # titles sit in the top part of the page
 MARGIN_FRACTION = 0.05  # running headers and page footers live in these bands
 GUTTER_MIN_WIDTH = 10.0  # points

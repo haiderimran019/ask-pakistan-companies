@@ -115,7 +115,6 @@ class ManifestRow(BaseModel):
 
 
 MANIFEST_COLUMNS = list(ManifestRow.model_fields)
-COMPANY_COLUMNS = list(Company.model_fields)
 
 
 class ManifestError(ValueError):

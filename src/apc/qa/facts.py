@@ -23,8 +23,6 @@ SELECT ticker, company, fiscal_year, period_end, metric_code, metric_name, value
  ORDER BY ticker, metric_code, fiscal_year
 """
 
-COMPANIES_SQL = "SELECT ticker, legal_name FROM analytics.dim_company ORDER BY ticker"
-
 
 @dataclass(frozen=True)
 class Fact:
@@ -74,7 +72,3 @@ def fetch_facts(conn, tickers: list[str], metrics: list[str], years: list[int]) 
         )
         for r in rows
     ]
-
-
-def company_names(conn) -> dict[str, str]:
-    return {r["ticker"]: r["legal_name"] for r in conn.execute(COMPANIES_SQL).fetchall()}

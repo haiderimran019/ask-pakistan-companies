@@ -294,10 +294,6 @@ def _metric_hits(text: str) -> list[tuple[int, str, str]]:
     return out
 
 
-def find_metrics(q: str) -> list[tuple[int, str]]:
-    return [(pos, metric) for pos, metric, _ in _metric_hits(q.lower())]
-
-
 _RANGE = re.compile(r"\b(?:fy\s?-?)?(20)?(\d{2})\s*[-/]\s*(20)?(\d{2})\b", re.I)
 
 
