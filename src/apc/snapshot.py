@@ -18,6 +18,7 @@ import hashlib
 import json
 import logging
 from collections.abc import Callable, Iterable
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
@@ -308,8 +309,12 @@ def build(
     parsed_dir: Path,
     git_sha: str,
     generated_at: str,
+    workers: int = 1,
 ) -> dict:
+    """Download serially (one request every few seconds per host), then parse the reports in
+    up to `workers` processes: parsing a 200-page report takes minutes, downloading seconds."""
     reports: list[Report] = []
+    downloaded: list[tuple[Report, bytes]] = []
     for row in rows:
         rep = Report(row, companies[row.ticker], status="processed")
         reports.append(rep)
@@ -324,7 +329,18 @@ def build(
         except Exception as e:  # blocked, timeout, HTTP error: recorded, never retried here
             rep.status, rep.note = "download_failed", f"{type(e).__name__}: {e}"
             continue
-        extract(rep, load_pages(data, row.sha256, parsed_dir))
+        downloaded.append((rep, data))
+    if workers > 1 and len(downloaded) > 1:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            futures = [
+                pool.submit(load_pages, data, rep.row.sha256, parsed_dir)
+                for rep, data in downloaded
+            ]
+            parsed = [f.result() for f in futures]
+    else:
+        parsed = [load_pages(data, rep.row.sha256, parsed_dir) for rep, data in downloaded]
+    for (rep, _), pages in zip(downloaded, parsed, strict=True):
+        extract(rep, pages)
         log.info("%s: %d candidates, missing %s", rep.doc_id, len(rep.candidates), rep.missing)
     statuses = validate([r for r in reports if r.status == "processed"])
     facts = build_facts(reports, statuses)

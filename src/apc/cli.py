@@ -90,6 +90,9 @@ def build_parser() -> argparse.ArgumentParser:
         "snapshot", help="build the dashboard's JSON snapshot from the PDFs (no database)"
     )
     sn.add_argument("--out", type=Path, default=Path("apps/web/src/data/snapshot.json"))
+    sn.add_argument(
+        "--workers", type=int, default=0, help="parse processes (default: CPU count minus one)"
+    )
     return parser
 
 
@@ -451,6 +454,7 @@ def _cmd_eval(args: argparse.Namespace) -> int:
 
 def _cmd_snapshot(args: argparse.Namespace) -> int:
     import json
+    import os
     from datetime import UTC, datetime
 
     from apc.config import REPO_ROOT
@@ -476,6 +480,7 @@ def _cmd_snapshot(args: argparse.Namespace) -> int:
             parsed_dir=REPO_ROOT / "data" / "parsed",
             git_sha=sha + ("-dirty" if dirty else ""),
             generated_at=datetime.now(UTC).replace(microsecond=0).isoformat(),
+            workers=args.workers or max(1, (os.cpu_count() or 2) - 1),
         )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(snap, indent=1, ensure_ascii=False) + "\n")
