@@ -86,6 +86,10 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--again", metavar="REASON", help="re-run held-out; the reason is logged")
     ev.add_argument("--save-baseline", action="store_true", help="also write baseline-<split>.json")
     ev.add_argument("--no-llm", action="store_true", help="rules only (narrative questions fail)")
+    sn = sub.add_parser(
+        "snapshot", help="build the dashboard's JSON snapshot from the PDFs (no database)"
+    )
+    sn.add_argument("--out", type=Path, default=Path("apps/web/src/data/snapshot.json"))
     return parser
 
 
@@ -130,6 +134,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "index": _cmd_index,
         "review": _cmd_review,
         "eval": _cmd_eval,
+        "snapshot": _cmd_snapshot,
     }[args.command]
     return handler(args)
 
@@ -441,4 +446,44 @@ def _cmd_eval(args: argparse.Namespace) -> int:
         print(e, file=sys.stderr)
         return EXIT_FAILED
     print("\n".join(summary_lines(report)))
+    return EXIT_OK
+
+
+def _cmd_snapshot(args: argparse.Namespace) -> int:
+    import json
+    from datetime import UTC, datetime
+
+    from apc.config import REPO_ROOT
+    from apc.evaluation.runner import git_state
+    from apc.ingest.http import PoliteClient
+    from apc.snapshot import build
+
+    s, companies, rows = _load_validated()
+    sha, dirty = git_state()
+    with PoliteClient(
+        s.http_user_agent,
+        min_interval=s.http_min_interval_seconds,
+        timeout=s.http_timeout_seconds,
+        max_attempts=s.http_max_attempts,
+        max_bytes=s.http_max_bytes,
+        deadline_seconds=s.http_deadline_seconds,
+    ) as client:
+        snap = build(
+            rows,
+            companies,
+            fetch=lambda url: client.download_pdf(url).content,
+            cache_dir=REPO_ROOT / "data" / "cache",
+            parsed_dir=REPO_ROOT / "data" / "parsed",
+            git_sha=sha + ("-dirty" if dirty else ""),
+            generated_at=datetime.now(UTC).replace(microsecond=0).isoformat(),
+        )
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(snap, indent=1, ensure_ascii=False) + "\n")
+    counts: dict[str, int] = {}
+    for f in snap["facts"]:
+        counts[f["status"]] = counts.get(f["status"], 0) + 1
+    docs: dict[str, int] = {}
+    for d in snap["documents"]:
+        docs[d["status"]] = docs.get(d["status"], 0) + 1
+    print(f"wrote {args.out}: facts {counts}; reports {docs}")
     return EXIT_OK
