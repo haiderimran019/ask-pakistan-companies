@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generated_at": "2026-12-24T04:56:13+00:00",
- "git_sha": "1d2238a-dirty",
+ "generated_at": "2026-12-24T18:17:03+00:00",
+ "git_sha": "42b1b6a",
  "pipeline": {
   "parser": "parse-v2",
   "detector": "statements-v2",
@@ -260,10 +260,19 @@
    "period_end": "2026-06-30",
    "label": "Annual Report FY2026 (year ended 30 June 2026)",
    "url": "https://dps.psx.com.pk/download/document/283180.pdf",
-   "status": "download_failed",
-   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
-   "pages": 0,
-   "statements": {}
+   "status": "processed",
+   "note": "",
+   "pages": 173,
+   "statements": {
+    "profit_or_loss": [
+     143,
+     143
+    ],
+    "balance_sheet": [
+     143,
+     143
+    ]
+   }
   },
   {
    "id": "DGKC-2024",
@@ -272,10 +281,23 @@
    "period_end": "2024-06-30",
    "label": "Annual Report FY2024 (year ended 30 June 2024)",
    "url": "https://www.dgcement.com/financial-reports/DGAnnual2024.pdf",
-   "status": "download_failed",
-   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
-   "pages": 0,
-   "statements": {}
+   "status": "processed",
+   "note": "",
+   "pages": 325,
+   "statements": {
+    "profit_or_loss": [
+     153,
+     153
+    ],
+    "balance_sheet": [
+     151,
+     152
+    ],
+    "cash_flow": [
+     155,
+     155
+    ]
+   }
   },
   {
    "id": "DGKC-2025",
@@ -284,10 +306,23 @@
    "period_end": "2025-06-30",
    "label": "Annual Report FY2025 (year ended 30 June 2025)",
    "url": "https://www.dgcement.com/financial-reports/DGAnnual2025.pdf",
-   "status": "download_failed",
-   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
-   "pages": 0,
-   "statements": {}
+   "status": "processed",
+   "note": "",
+   "pages": 332,
+   "statements": {
+    "profit_or_loss": [
+     155,
+     155
+    ],
+    "balance_sheet": [
+     153,
+     154
+    ],
+    "cash_flow": [
+     157,
+     157
+    ]
+   }
   },
   {
    "id": "DGKC-2026",
@@ -296,10 +331,23 @@
    "period_end": "2026-06-30",
    "label": "Annual Report FY2026 (year ended 30 June 2026)",
    "url": "https://www.dgcement.com/financial-reports/DGAnnual2026.pdf",
-   "status": "download_failed",
-   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
-   "pages": 0,
-   "statements": {}
+   "status": "processed",
+   "note": "",
+   "pages": 338,
+   "statements": {
+    "profit_or_loss": [
+     155,
+     155
+    ],
+    "balance_sheet": [
+     153,
+     154
+    ],
+    "cash_flow": [
+     157,
+     157
+    ]
+   }
   },
   {
    "id": "FCCL-2024",
@@ -308,10 +356,23 @@
    "period_end": "2024-06-30",
    "label": "Annual Report FY2024 (year ended 30 June 2024)",
    "url": "https://dps.psx.com.pk/download/document/237287.pdf",
-   "status": "download_failed",
-   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
-   "pages": 0,
-   "statements": {}
+   "status": "processed",
+   "note": "",
+   "pages": 287,
+   "statements": {
+    "profit_or_loss": [
+     192,
+     192
+    ],
+    "balance_sheet": [
+     190,
+     191
+    ],
+    "cash_flow": [
+     194,
+     194
+    ]
+   }
   },
   {
    "id": "FCCL-2025",
@@ -320,10 +381,23 @@
    "period_end": "2025-06-30",
    "label": "Annual Report FY2025 (year ended 30 June 2025)",
    "url": "https://dps.psx.com.pk/download/document/259049.pdf",
-   "status": "download_failed",
-   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
-   "pages": 0,
-   "statements": {}
+   "status": "processed",
+   "note": "",
+   "pages": 342,
+   "statements": {
+    "profit_or_loss": [
+     246,
+     246
+    ],
+    "balance_sheet": [
+     244,
+     245
+    ],
+    "cash_flow": [
+     248,
+     248
+    ]
+   }
   },
   {
    "id": "FCCL-2026",
@@ -332,10 +406,23 @@
    "period_end": "2026-06-30",
    "label": "Annual Report FY2026 (year ended 30 June 2026)",
    "url": "https://dps.psx.com.pk/download/document/282314.pdf",
-   "status": "download_failed",
-   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
-   "pages": 0,
-   "statements": {}
+   "status": "processed",
+   "note": "",
+   "pages": 374,
+   "statements": {
+    "profit_or_loss": [
+     260,
+     260
+    ],
+    "balance_sheet": [
+     258,
+     259
+    ],
+    "cash_flow": [
+     262,
+     262
+    ]
+   }
   },
   {
    "id": "KOHC-2024",
@@ -455,10 +542,23 @@
    "period_end": "2024-06-30",
    "label": "Annual Report FY2024 (year ended 30 June 2024)",
    "url": "https://dps.psx.com.pk/download/document/238846.pdf",
-   "status": "download_failed",
-   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
-   "pages": 0,
-   "statements": {}
+   "status": "processed",
+   "note": "",
+   "pages": 376,
+   "statements": {
+    "profit_or_loss": [
+     191,
+     191
+    ],
+    "balance_sheet": [
+     189,
+     190
+    ],
+    "cash_flow": [
+     193,
+     193
+    ]
+   }
   },
   {
    "id": "MLCF-2025",
@@ -467,10 +567,23 @@
    "period_end": "2025-06-30",
    "label": "Annual Report FY2025 (year ended 30 June 2025)",
    "url": "https://financials.psx.com.pk/lib/DownloadPDF.php?id=260032",
-   "status": "download_failed",
-   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
-   "pages": 0,
-   "statements": {}
+   "status": "processed",
+   "note": "",
+   "pages": 401,
+   "statements": {
+    "profit_or_loss": [
+     203,
+     203
+    ],
+    "balance_sheet": [
+     201,
+     202
+    ],
+    "cash_flow": [
+     205,
+     205
+    ]
+   }
   },
   {
    "id": "MLCF-2026",
@@ -479,10 +592,23 @@
    "period_end": "2026-06-30",
    "label": "Annual Report FY2026 (year ended 30 June 2026)",
    "url": "https://dps.psx.com.pk/download/document/281787.pdf",
-   "status": "download_failed",
-   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
-   "pages": 0,
-   "statements": {}
+   "status": "processed",
+   "note": "",
+   "pages": 416,
+   "statements": {
+    "profit_or_loss": [
+     204,
+     204
+    ],
+    "balance_sheet": [
+     202,
+     203
+    ],
+    "cash_flow": [
+     206,
+     206
+    ]
+   }
   },
   {
    "id": "PIOC-2024",
@@ -491,10 +617,23 @@
    "period_end": "2024-06-30",
    "label": "Annual Report FY2024 (year ended 30 June 2024)",
    "url": "https://pioneercement.com/cp_content/uploads/2024/annual-accounts-2024.pdf",
-   "status": "download_failed",
-   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
-   "pages": 0,
-   "statements": {}
+   "status": "processed",
+   "note": "",
+   "pages": 192,
+   "statements": {
+    "profit_or_loss": [
+     124,
+     124
+    ],
+    "balance_sheet": [
+     122,
+     123
+    ],
+    "cash_flow": [
+     127,
+     127
+    ]
+   }
   },
   {
    "id": "PIOC-2025",
@@ -503,10 +642,23 @@
    "period_end": "2025-06-30",
    "label": "Annual Report FY2025 (year ended 30 June 2025)",
    "url": "https://pioneercement.com/cp_content/uploads/2025/annual-accounts-2025.pdf",
-   "status": "download_failed",
-   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
-   "pages": 0,
-   "statements": {}
+   "status": "processed",
+   "note": "",
+   "pages": 189,
+   "statements": {
+    "profit_or_loss": [
+     122,
+     122
+    ],
+    "balance_sheet": [
+     120,
+     121
+    ],
+    "cash_flow": [
+     125,
+     125
+    ]
+   }
   },
   {
    "id": "PIOC-2026",
@@ -515,10 +667,23 @@
    "period_end": "2026-06-30",
    "label": "Annual Report FY2026 (year ended 30 June 2026)",
    "url": "https://pioneercement.com/cp_content/uploads/2026/annual-accounts-2026.pdf",
-   "status": "download_failed",
-   "note": "ReadTimeout: The read operation timed out",
-   "pages": 0,
-   "statements": {}
+   "status": "processed",
+   "note": "",
+   "pages": 218,
+   "statements": {
+    "profit_or_loss": [
+     149,
+     149
+    ],
+    "balance_sheet": [
+     147,
+     148
+    ],
+    "cash_flow": [
+     152,
+     152
+    ]
+   }
   },
   {
    "id": "POWER-2024",
@@ -527,10 +692,23 @@
    "period_end": "2024-06-30",
    "label": "Annual Report FY2024 (year ended 30 June 2024)",
    "url": "https://powercement.com.pk/wp-content/uploads/2024/10/PCL-Annual-Report-2024.pdf",
-   "status": "download_failed",
-   "note": "DownloadTimeoutError: https://powercement.com.pk/wp-content/uploads/2024/10/PCL-Annual-Report-2024.pdf: only 6367029 bytes after 600s",
-   "pages": 0,
-   "statements": {}
+   "status": "processed",
+   "note": "",
+   "pages": 231,
+   "statements": {
+    "profit_or_loss": [
+     147,
+     147
+    ],
+    "balance_sheet": [
+     145,
+     146
+    ],
+    "cash_flow": [
+     149,
+     149
+    ]
+   }
   },
   {
    "id": "POWER-2025",
@@ -539,10 +717,23 @@
    "period_end": "2025-06-30",
    "label": "Annual Report FY2025 (year ended 30 June 2025)",
    "url": "https://powercement.com.pk/wp-content/uploads/2025/10/Annual-Report-30-9-2025.pdf",
-   "status": "download_failed",
-   "note": "DownloadTimeoutError: https://powercement.com.pk/wp-content/uploads/2025/10/Annual-Report-30-9-2025.pdf: only 20575029 bytes after 600s",
-   "pages": 0,
-   "statements": {}
+   "status": "processed",
+   "note": "",
+   "pages": 234,
+   "statements": {
+    "profit_or_loss": [
+     147,
+     147
+    ],
+    "balance_sheet": [
+     145,
+     146
+    ],
+    "cash_flow": [
+     149,
+     149
+    ]
+   }
   },
   {
    "id": "POWER-2026",
@@ -1415,316 +1606,1231 @@
    "ticker": "CHCC",
    "fiscal_year": 2026,
    "metric": "revenue",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "36482808000",
+   "citations": [
+    {
+     "doc": "CHCC-2026",
+     "page": 143,
+     "bbox": [
+      1001.38,
+      161.01,
+      1051.42,
+      171.01
+     ],
+     "label": "Turnover – net",
+     "printed": "36,482,808",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "CHCC",
    "fiscal_year": 2026,
    "metric": "profit_after_tax",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "7254568000",
+   "citations": [
+    {
+     "doc": "CHCC-2026",
+     "page": 143,
+     "bbox": [
+      1006.97,
+      488.33,
+      1051.45,
+      498.33
+     ],
+     "label": "Net profit for the year",
+     "printed": "7,254,568",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "CHCC",
    "fiscal_year": 2026,
    "metric": "total_debt",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "2744747000",
+   "citations": [
+    {
+     "doc": "CHCC-2026",
+     "page": 143,
+     "bbox": [
+      394.7,
+      593.15,
+      430.84,
+      603.15
+     ],
+     "label": "Current maturity of long-term financing",
+     "printed": "365,363",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "validated"
+    },
+    {
+     "doc": "CHCC-2026",
+     "page": 143,
+     "bbox": [
+      400.18,
+      476.9,
+      430.76,
+      486.9
+     ],
+     "label": "Lease liabilities",
+     "printed": "14,471",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "CHCC-2026",
+     "page": 143,
+     "bbox": [
+      405.82,
+      603.21,
+      430.84,
+      613.21
+     ],
+     "label": "Current maturity of lease liabilities",
+     "printed": "7,726",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "CHCC-2026",
+     "page": 143,
+     "bbox": [
+      386.28,
+      466.96,
+      430.76,
+      476.96
+     ],
+     "label": "Long-term financing",
+     "printed": "2,162,829",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "CHCC-2026",
+     "page": 143,
+     "bbox": [
+      394.69,
+      583.09,
+      430.83,
+      593.09
+     ],
+     "label": "Short-term borrowings",
+     "printed": "194,358",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "CHCC",
    "fiscal_year": 2026,
    "metric": "total_assets",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "52294237000",
+   "citations": [
+    {
+     "doc": "CHCC-2026",
+     "page": 143,
+     "bbox": [
+      380.46,
+      373.35,
+      430.5,
+      383.35
+     ],
+     "label": "TOTAL ASSETS",
+     "printed": "52,294,237",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "CHCC",
    "fiscal_year": 2026,
    "metric": "cash",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "755719000",
+   "citations": [
+    {
+     "doc": "CHCC-2026",
+     "page": 143,
+     "bbox": [
+      394.61,
+      344.21,
+      430.75,
+      354.21
+     ],
+     "label": "Cash and bank balances",
+     "printed": "755,719",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "DGKC",
    "fiscal_year": 2024,
    "metric": "revenue",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "66038689000",
+   "citations": [
+    {
+     "doc": "DGKC-2024",
+     "page": 153,
+     "bbox": [
+      408.25,
+      186.46,
+      450.78,
+      194.96
+     ],
+     "label": "Revenue",
+     "printed": "66,038,689",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "DGKC",
    "fiscal_year": 2024,
    "metric": "profit_after_tax",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "542396000",
+   "citations": [
+    {
+     "doc": "DGKC-2024",
+     "page": 153,
+     "bbox": [
+      420.06,
+      511.44,
+      450.78,
+      519.94
+     ],
+     "label": "Profit / (loss) for the year",
+     "printed": "542,396",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "DGKC",
    "fiscal_year": 2024,
    "metric": "total_debt",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "DGKC-2024",
+     "page": 151,
+     "bbox": [
+      411.28,
+      586.38,
+      449.09,
+      594.88
+     ],
+     "label": "Current portion of non-current liabilities",
+     "printed": "5,416,807",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "needs_review"
+    },
+    {
+     "doc": "DGKC-2024",
+     "page": 151,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "needs_review"
+    },
+    {
+     "doc": "DGKC-2024",
+     "page": 151,
+     "bbox": [
+      406.53,
+      436.36,
+      449.06,
+      444.86
+     ],
+     "label": "Long term finances from financial institutions - secured",
+     "printed": "15,965,116",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "DGKC-2024",
+     "page": 151,
+     "bbox": [
+      406.55,
+      561.38,
+      449.09,
+      569.88
+     ],
+     "label": "Short term borrowings from financial institutions - secured",
+     "printed": "13,064,718",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "DGKC",
    "fiscal_year": 2024,
    "metric": "total_assets",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "DGKC-2024",
+     "page": 152,
+     "bbox": [
+      413.0,
+      661.52,
+      460.26,
+      670.02
+     ],
+     "label": "(unlabelled total of assets = sum of asset subtotals)",
+     "printed": "138,385,754",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "needs_review"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "DGKC",
    "fiscal_year": 2024,
    "metric": "cash",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "732168000",
+   "citations": [
+    {
+     "doc": "DGKC-2024",
+     "page": 152,
+     "bbox": [
+      429.54,
+      486.51,
+      460.26,
+      495.01
+     ],
+     "label": "Cash and bank balances",
+     "printed": "732,168",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "DGKC",
    "fiscal_year": 2025,
    "metric": "revenue",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "71892837000",
+   "citations": [
+    {
+     "doc": "DGKC-2025",
+     "page": 155,
+     "bbox": [
+      408.25,
+      188.46,
+      450.79,
+      196.96
+     ],
+     "label": "Revenue from contracts with customers - net",
+     "printed": "71,892,837",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "DGKC",
    "fiscal_year": 2025,
    "metric": "profit_after_tax",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "8675059000",
+   "citations": [
+    {
+     "doc": "DGKC-2025",
+     "page": 155,
+     "bbox": [
+      412.98,
+      396.43,
+      450.79,
+      404.93
+     ],
+     "label": "Profit for the year",
+     "printed": "8,675,059",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "DGKC",
    "fiscal_year": 2025,
    "metric": "total_debt",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "DGKC-2025",
+     "page": 153,
+     "bbox": [
+      411.28,
+      579.12,
+      449.09,
+      587.62
+     ],
+     "label": "Current portion of non-current liabilities",
+     "printed": "2,069,243",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "needs_review"
+    },
+    {
+     "doc": "DGKC-2025",
+     "page": 153,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "needs_review"
+    },
+    {
+     "doc": "DGKC-2025",
+     "page": 153,
+     "bbox": [
+      406.53,
+      431.53,
+      449.06,
+      440.03
+     ],
+     "label": "Long term finances from financial institutions - secured",
+     "printed": "10,093,829",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "DGKC-2025",
+     "page": 153,
+     "bbox": [
+      411.28,
+      554.53,
+      449.09,
+      563.03
+     ],
+     "label": "Short term borrowings from financial institutions - secured",
+     "printed": "9,878,499",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "DGKC",
    "fiscal_year": 2025,
    "metric": "total_assets",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "DGKC-2025",
+     "page": 154,
+     "bbox": [
+      413.01,
+      665.36,
+      460.27,
+      673.86
+     ],
+     "label": "(unlabelled total of assets = sum of asset subtotals)",
+     "printed": "145,924,235",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "needs_review"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "DGKC",
    "fiscal_year": 2025,
    "metric": "cash",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "568832000",
+   "citations": [
+    {
+     "doc": "DGKC-2025",
+     "page": 154,
+     "bbox": [
+      429.55,
+      480.86,
+      460.27,
+      489.36
+     ],
+     "label": "Cash and bank balances",
+     "printed": "568,832",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "DGKC",
    "fiscal_year": 2026,
    "metric": "revenue",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "79562656000",
+   "citations": [
+    {
+     "doc": "DGKC-2026",
+     "page": 155,
+     "bbox": [
+      408.25,
+      188.46,
+      450.79,
+      196.96
+     ],
+     "label": "Revenue from contracts with customers - net",
+     "printed": "79,562,656",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "DGKC",
    "fiscal_year": 2026,
    "metric": "profit_after_tax",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "11425385000",
+   "citations": [
+    {
+     "doc": "DGKC-2026",
+     "page": 155,
+     "bbox": [
+      408.25,
+      396.43,
+      450.79,
+      404.93
+     ],
+     "label": "Profit for the year",
+     "printed": "11,425,385",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "DGKC",
    "fiscal_year": 2026,
    "metric": "total_debt",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "DGKC-2026",
+     "page": 153,
+     "bbox": [
+      411.29,
+      579.12,
+      449.09,
+      587.62
+     ],
+     "label": "Current portion of non-current liabilities",
+     "printed": "6,665,271",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "needs_review"
+    },
+    {
+     "doc": "DGKC-2026",
+     "page": 153,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "needs_review"
+    },
+    {
+     "doc": "DGKC-2026",
+     "page": 153,
+     "bbox": [
+      406.53,
+      431.53,
+      449.06,
+      440.03
+     ],
+     "label": "Long term finances from financial institutions - secured",
+     "printed": "24,452,277",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "DGKC-2026",
+     "page": 153,
+     "bbox": [
+      406.55,
+      554.53,
+      449.09,
+      563.03
+     ],
+     "label": "Short term borrowings from financial institutions - secured",
+     "printed": "13,898,603",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "DGKC",
    "fiscal_year": 2026,
    "metric": "total_assets",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "DGKC-2026",
+     "page": 154,
+     "bbox": [
+      413.0,
+      665.36,
+      460.26,
+      673.86
+     ],
+     "label": "(unlabelled total of assets = sum of asset subtotals)",
+     "printed": "199,329,710",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "needs_review"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "DGKC",
    "fiscal_year": 2026,
    "metric": "cash",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "377445000",
+   "citations": [
+    {
+     "doc": "DGKC-2026",
+     "page": 154,
+     "bbox": [
+      429.54,
+      468.56,
+      460.26,
+      477.06
+     ],
+     "label": "Cash and bank balances",
+     "printed": "377,445",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "FCCL",
    "fiscal_year": 2024,
    "metric": "revenue",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "80026226000",
+   "citations": [
+    {
+     "doc": "FCCL-2024",
+     "page": 192,
+     "bbox": [
+      402.26,
+      176.72,
+      447.57,
+      185.72
+     ],
+     "label": "Revenue - net",
+     "printed": "80,026,226",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "FCCL",
    "fiscal_year": 2024,
    "metric": "profit_after_tax",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "8223116000",
+   "citations": [
+    {
+     "doc": "FCCL-2024",
+     "page": 192,
+     "bbox": [
+      407.48,
+      404.72,
+      447.57,
+      413.72
+     ],
+     "label": "Profit for the year",
+     "printed": "8,223,116",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "FCCL",
    "fiscal_year": 2024,
    "metric": "total_debt",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "36589749000",
+   "citations": [
+    {
+     "doc": "FCCL-2024",
+     "page": 190,
+     "bbox": [
+      407.48,
+      500.72,
+      447.57,
+      509.72
+     ],
+     "label": "Current portion of long term loans",
+     "printed": "5,066,868",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "validated"
+    },
+    {
+     "doc": "FCCL-2024",
+     "page": 190,
+     "bbox": [
+      414.48,
+      308.72,
+      447.57,
+      317.72
+     ],
+     "label": "Lease liabilities",
+     "printed": "117,454",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "FCCL-2024",
+     "page": 190,
+     "bbox": [
+      419.7,
+      488.72,
+      447.57,
+      497.72
+     ],
+     "label": "Current portion of lease liability",
+     "printed": "46,206",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "FCCL-2024",
+     "page": 190,
+     "bbox": [
+      402.26,
+      284.72,
+      447.57,
+      293.72
+     ],
+     "label": "Long term loans - secured",
+     "printed": "29,908,287",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "FCCL-2024",
+     "page": 190,
+     "bbox": [
+      407.48,
+      464.72,
+      447.57,
+      473.72
+     ],
+     "label": "Short term running finance - secured",
+     "printed": "1,450,934",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": true,
+   "restated": null
   },
   {
    "ticker": "FCCL",
    "fiscal_year": 2024,
    "metric": "total_assets",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "147636299000",
+   "citations": [
+    {
+     "doc": "FCCL-2024",
+     "page": 191,
+     "bbox": [
+      415.04,
+      548.72,
+      465.57,
+      557.72
+     ],
+     "label": "TOTAL ASSETS",
+     "printed": "147,636,299",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "FCCL",
    "fiscal_year": 2024,
    "metric": "cash",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "2932984000",
+   "citations": [
+    {
+     "doc": "FCCL-2024",
+     "page": 191,
+     "bbox": [
+      425.48,
+      428.72,
+      465.57,
+      437.72
+     ],
+     "label": "Cash and bank balances",
+     "printed": "2,932,984",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "FCCL",
    "fiscal_year": 2025,
    "metric": "revenue",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "88956328000",
+   "citations": [
+    {
+     "doc": "FCCL-2025",
+     "page": 246,
+     "bbox": [
+      404.24,
+      177.05,
+      447.56,
+      186.05
+     ],
+     "label": "Revenue – net",
+     "printed": "88,956,328",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "FCCL",
    "fiscal_year": 2025,
    "metric": "profit_after_tax",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "13326202000",
+   "citations": [
+    {
+     "doc": "FCCL-2025",
+     "page": 246,
+     "bbox": [
+      404.25,
+      405.0,
+      447.58,
+      414.0
+     ],
+     "label": "Profit for the year",
+     "printed": "13,326,202",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "FCCL",
    "fiscal_year": 2025,
    "metric": "total_debt",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "FCCL-2025",
+     "page": 244,
+     "bbox": [
+      409.24,
+      452.98,
+      447.58,
+      461.98
+     ],
+     "label": "Current portion of long term loans",
+     "printed": "6,104,065",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "validated"
+    },
+    {
+     "doc": "FCCL-2025",
+     "page": 244,
+     "bbox": [
+      420.93,
+      464.97,
+      447.58,
+      473.97
+     ],
+     "label": "Current portion of lease liability",
+     "printed": "43,099",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "FCCL-2025",
+     "page": 244,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "needs_review"
+    },
+    {
+     "doc": "FCCL-2025",
+     "page": 244,
+     "bbox": [
+      409.23,
+      428.98,
+      447.57,
+      437.98
+     ],
+     "label": "Short term running finance – secured",
+     "printed": "2,192,462",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "FCCL",
    "fiscal_year": 2025,
    "metric": "total_assets",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "160845191000",
+   "citations": [
+    {
+     "doc": "FCCL-2025",
+     "page": 245,
+     "bbox": [
+      417.28,
+      512.97,
+      465.59,
+      521.97
+     ],
+     "label": "TOTAL ASSETS",
+     "printed": "160,845,191",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "FCCL",
    "fiscal_year": 2025,
    "metric": "cash",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "2665338000",
+   "citations": [
+    {
+     "doc": "FCCL-2025",
+     "page": 245,
+     "bbox": [
+      427.26,
+      428.99,
+      465.6,
+      437.99
+     ],
+     "label": "Cash and bank balances",
+     "printed": "2,665,338",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "FCCL",
    "fiscal_year": 2026,
    "metric": "revenue",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "93690178000",
+   "citations": [
+    {
+     "doc": "FCCL-2026",
+     "page": 260,
+     "bbox": [
+      404.24,
+      177.05,
+      447.56,
+      186.05
+     ],
+     "label": "Revenue – net",
+     "printed": "93,690,178",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "FCCL",
    "fiscal_year": 2026,
    "metric": "profit_after_tax",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "16182912000",
+   "citations": [
+    {
+     "doc": "FCCL-2026",
+     "page": 260,
+     "bbox": [
+      404.24,
+      393.01,
+      447.57,
+      402.01
+     ],
+     "label": "Profit for the year",
+     "printed": "16,182,912",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "FCCL",
    "fiscal_year": 2026,
    "metric": "total_debt",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "FCCL-2026",
+     "page": 258,
+     "bbox": [
+      404.24,
+      464.98,
+      447.57,
+      473.98
+     ],
+     "label": "Current portion of long term loans",
+     "printed": "10,253,374",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "validated"
+    },
+    {
+     "doc": "FCCL-2026",
+     "page": 258,
+     "bbox": [
+      420.93,
+      476.97,
+      447.58,
+      485.97
+     ],
+     "label": "Current portion of lease liability",
+     "printed": "71,299",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "FCCL-2026",
+     "page": 258,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "needs_review"
+    },
+    {
+     "doc": "FCCL-2026",
+     "page": 258,
+     "bbox": [
+      409.24,
+      452.98,
+      447.58,
+      461.98
+     ],
+     "label": "Short term running finance – secured",
+     "printed": "2,469,127",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "FCCL",
    "fiscal_year": 2026,
    "metric": "total_assets",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "175487094000",
+   "citations": [
+    {
+     "doc": "FCCL-2026",
+     "page": 259,
+     "bbox": [
+      417.29,
+      536.98,
+      465.6,
+      545.98
+     ],
+     "label": "TOTAL ASSETS",
+     "printed": "175,487,094",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "FCCL",
    "fiscal_year": 2026,
    "metric": "cash",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "3682443000",
+   "citations": [
+    {
+     "doc": "FCCL-2026",
+     "page": 259,
+     "bbox": [
+      427.27,
+      440.99,
+      465.61,
+      449.99
+     ],
+     "label": "Cash and bank balances",
+     "printed": "3,682,443",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "KOHC",
@@ -2365,280 +3471,1067 @@
    "ticker": "MLCF",
    "fiscal_year": 2024,
    "metric": "revenue",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "66452348000",
+   "citations": [
+    {
+     "doc": "MLCF-2024",
+     "page": 191,
+     "bbox": [
+      392.28,
+      192.67,
+      440.0,
+      202.67
+     ],
+     "label": "Revenue",
+     "printed": "66,452,348",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "MLCF",
    "fiscal_year": 2024,
    "metric": "profit_after_tax",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "5272527000",
+   "citations": [
+    {
+     "doc": "MLCF-2024",
+     "page": 191,
+     "bbox": [
+      397.72,
+      498.67,
+      440.0,
+      508.67
+     ],
+     "label": "Profit for the year",
+     "printed": "5,272,527",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "MLCF",
    "fiscal_year": 2024,
    "metric": "total_debt",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "MLCF-2024",
+     "page": 189,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "needs_review"
+    },
+    {
+     "doc": "MLCF-2024",
+     "page": 189,
+     "bbox": [
+      410.7,
+      456.61,
+      440.0,
+      466.61
+     ],
+     "label": "Lease liabilities",
+     "printed": "34,670",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "MLCF-2024",
+     "page": 189,
+     "bbox": [
+      410.7,
+      594.61,
+      440.0,
+      604.61
+     ],
+     "label": "- Lease liabilities",
+     "printed": "13,909",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "MLCF-2024",
+     "page": 189,
+     "bbox": [
+      397.72,
+      420.61,
+      440.0,
+      430.61
+     ],
+     "label": "Long term loans from financial institutions - secured",
+     "printed": "9,785,786",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "MLCF-2024",
+     "page": 189,
+     "bbox": [
+      397.72,
+      444.61,
+      440.0,
+      454.61
+     ],
+     "label": "Long term loan from subsidiary company - unsecured",
+     "printed": "4,500,000",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "MLCF-2024",
+     "page": 189,
+     "bbox": [
+      397.72,
+      642.61,
+      440.0,
+      652.61
+     ],
+     "label": "Short term borrowings from financial institutions - secured",
+     "printed": "1,645,316",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": true,
+   "restated": null
   },
   {
    "ticker": "MLCF",
    "fiscal_year": 2024,
    "metric": "total_assets",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "MLCF-2024",
+     "page": 190,
+     "bbox": [
+      392.28,
+      666.61,
+      440.0,
+      676.61
+     ],
+     "label": "(unlabelled total of assets = sum of asset subtotals)",
+     "printed": "99,365,682",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "needs_review"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "MLCF",
    "fiscal_year": 2024,
    "metric": "cash",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "1133412000",
+   "citations": [
+    {
+     "doc": "MLCF-2024",
+     "page": 190,
+     "bbox": [
+      397.72,
+      528.61,
+      440.0,
+      538.61
+     ],
+     "label": "Cash and bank balances",
+     "printed": "1,133,412",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "MLCF",
    "fiscal_year": 2025,
    "metric": "revenue",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "68942446000",
+   "citations": [
+    {
+     "doc": "MLCF-2025",
+     "page": 203,
+     "bbox": [
+      392.28,
+      192.92,
+      440.0,
+      202.92
+     ],
+     "label": "Revenue from contracts with customers - net",
+     "printed": "68,942,446",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "MLCF",
    "fiscal_year": 2025,
    "metric": "profit_after_tax",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "17036374000",
+   "citations": [
+    {
+     "doc": "MLCF-2025",
+     "page": 203,
+     "bbox": [
+      392.28,
+      542.42,
+      440.0,
+      552.42
+     ],
+     "label": "Profit for the year",
+     "printed": "17,036,374",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "MLCF",
    "fiscal_year": 2025,
    "metric": "total_debt",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "MLCF-2025",
+     "page": 201,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "needs_review"
+    },
+    {
+     "doc": "MLCF-2025",
+     "page": 201,
+     "bbox": [
+      410.7,
+      582.86,
+      440.0,
+      592.86
+     ],
+     "label": "- Lease liabilities",
+     "printed": "14,323",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "MLCF-2025",
+     "page": 201,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "needs_review"
+    },
+    {
+     "doc": "MLCF-2025",
+     "page": 201,
+     "bbox": [
+      405.26,
+      642.86,
+      440.0,
+      652.86
+     ],
+     "label": "Short term borrowings from financial institutions - secured",
+     "printed": "822,285",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "MLCF",
    "fiscal_year": 2025,
    "metric": "total_assets",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "MLCF-2025",
+     "page": 202,
+     "bbox": [
+      386.84,
+      666.86,
+      440.0,
+      676.86
+     ],
+     "label": "(unlabelled total of assets = sum of asset subtotals)",
+     "printed": "119,106,271",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "needs_review"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "MLCF",
    "fiscal_year": 2025,
    "metric": "cash",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "1615481000",
+   "citations": [
+    {
+     "doc": "MLCF-2025",
+     "page": 202,
+     "bbox": [
+      397.72,
+      528.86,
+      440.0,
+      538.86
+     ],
+     "label": "Cash and bank balances",
+     "printed": "1,615,481",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "MLCF",
    "fiscal_year": 2026,
    "metric": "revenue",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "70731652000",
+   "citations": [
+    {
+     "doc": "MLCF-2026",
+     "page": 204,
+     "bbox": [
+      392.28,
+      198.92,
+      440.0,
+      208.92
+     ],
+     "label": "Revenue from contracts with customers - net",
+     "printed": "70,731,652",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "MLCF",
    "fiscal_year": 2026,
    "metric": "profit_after_tax",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "8445631000",
+   "citations": [
+    {
+     "doc": "MLCF-2026",
+     "page": 204,
+     "bbox": [
+      397.72,
+      541.42,
+      440.0,
+      551.42
+     ],
+     "label": "Profit for the year",
+     "printed": "8,445,631",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "MLCF",
    "fiscal_year": 2026,
    "metric": "total_debt",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "MLCF-2026",
+     "page": 202,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "needs_review"
+    },
+    {
+     "doc": "MLCF-2026",
+     "page": 202,
+     "bbox": [
+      410.7,
+      582.86,
+      440.0,
+      592.86
+     ],
+     "label": "- Lease liabilities",
+     "printed": "16,335",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "MLCF-2026",
+     "page": 202,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "needs_review"
+    },
+    {
+     "doc": "MLCF-2026",
+     "page": 202,
+     "bbox": [
+      397.72,
+      642.86,
+      440.0,
+      652.86
+     ],
+     "label": "Short term borrowings from financial institutions - secured",
+     "printed": "2,498,597",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "MLCF",
    "fiscal_year": 2026,
    "metric": "total_assets",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "MLCF-2026",
+     "page": 203,
+     "bbox": [
+      386.84,
+      666.86,
+      440.0,
+      676.86
+     ],
+     "label": "(unlabelled total of assets = sum of asset subtotals)",
+     "printed": "198,116,411",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "needs_review"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "MLCF",
    "fiscal_year": 2026,
    "metric": "cash",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "2715312000",
+   "citations": [
+    {
+     "doc": "MLCF-2026",
+     "page": 203,
+     "bbox": [
+      397.72,
+      540.86,
+      440.0,
+      550.86
+     ],
+     "label": "Cash and bank balances",
+     "printed": "2,715,312",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "PIOC",
    "fiscal_year": 2024,
    "metric": "revenue",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "35519271000",
+   "citations": [
+    {
+     "doc": "PIOC-2024",
+     "page": 124,
+     "bbox": [
+      428.7,
+      164.41,
+      472.54,
+      173.41
+     ],
+     "label": "Revenue from contracts with customers - net",
+     "printed": "35,519,271",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "PIOC",
    "fiscal_year": 2024,
    "metric": "profit_after_tax",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "5176168000",
+   "citations": [
+    {
+     "doc": "PIOC-2024",
+     "page": 124,
+     "bbox": [
+      433.49,
+      356.41,
+      472.54,
+      365.41
+     ],
+     "label": "Profit after taxation",
+     "printed": "5,176,168",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": true,
+   "restated": null
   },
   {
    "ticker": "PIOC",
    "fiscal_year": 2024,
    "metric": "total_debt",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "PIOC-2024",
+     "page": 123,
+     "bbox": [
+      449.49,
+      488.41,
+      488.54,
+      497.41
+     ],
+     "label": "Current portion of long-term financing",
+     "printed": "4,770,123",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "validated"
+    },
+    {
+     "doc": "PIOC-2024",
+     "page": 123,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "needs_review"
+    },
+    {
+     "doc": "PIOC-2024",
+     "page": 123,
+     "bbox": [
+      449.5,
+      332.41,
+      488.54,
+      341.41
+     ],
+     "label": "Long-term financing",
+     "printed": "3,301,167",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "PIOC-2024",
+     "page": 123,
+     "bbox": [
+      449.49,
+      476.41,
+      488.54,
+      485.41
+     ],
+     "label": "Short-term borrowings",
+     "printed": "2,431,737",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "PIOC",
    "fiscal_year": 2024,
    "metric": "total_assets",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "85077942000",
+   "citations": [
+    {
+     "doc": "PIOC-2024",
+     "page": 122,
+     "bbox": [
+      428.69,
+      392.41,
+      472.54,
+      401.41
+     ],
+     "label": "TOTAL ASSETS",
+     "printed": "85,077,942",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "PIOC",
    "fiscal_year": 2024,
    "metric": "cash",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "414631000",
+   "citations": [
+    {
+     "doc": "PIOC-2024",
+     "page": 122,
+     "bbox": [
+      440.98,
+      356.41,
+      472.52,
+      365.41
+     ],
+     "label": "Cash and bank balances",
+     "printed": "414,631",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "PIOC",
    "fiscal_year": 2025,
    "metric": "revenue",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "33308611000",
+   "citations": [
+    {
+     "doc": "PIOC-2025",
+     "page": 122,
+     "bbox": [
+      428.7,
+      164.41,
+      472.54,
+      173.41
+     ],
+     "label": "Revenue from contracts with customers - net",
+     "printed": "33,308,611",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "PIOC",
    "fiscal_year": 2025,
    "metric": "profit_after_tax",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "4876097000",
+   "citations": [
+    {
+     "doc": "PIOC-2025",
+     "page": 122,
+     "bbox": [
+      433.49,
+      368.41,
+      472.54,
+      377.41
+     ],
+     "label": "Profit after taxation",
+     "printed": "4,876,097",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "PIOC",
    "fiscal_year": 2025,
    "metric": "total_debt",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "PIOC-2025",
+     "page": 121,
+     "bbox": [
+      456.98,
+      488.41,
+      488.52,
+      497.41
+     ],
+     "label": "Current portion of long-term financing",
+     "printed": "833,333",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "validated"
+    },
+    {
+     "doc": "PIOC-2025",
+     "page": 121,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "needs_review"
+    },
+    {
+     "doc": "PIOC-2025",
+     "page": 121,
+     "bbox": [
+      449.5,
+      332.41,
+      488.54,
+      341.41
+     ],
+     "label": "Long-term financing",
+     "printed": "3,500,000",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "PIOC-2025",
+     "page": 121,
+     "bbox": [
+      449.49,
+      476.41,
+      488.54,
+      485.41
+     ],
+     "label": "Short-term borrowings",
+     "printed": "4,554,150",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "PIOC",
    "fiscal_year": 2025,
    "metric": "total_assets",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "86366859000",
+   "citations": [
+    {
+     "doc": "PIOC-2025",
+     "page": 120,
+     "bbox": [
+      428.69,
+      560.41,
+      472.54,
+      569.41
+     ],
+     "label": "TOTAL ASSETS",
+     "printed": "86,366,859",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "PIOC",
    "fiscal_year": 2025,
    "metric": "cash",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "554696000",
+   "citations": [
+    {
+     "doc": "PIOC-2025",
+     "page": 120,
+     "bbox": [
+      440.99,
+      428.41,
+      472.52,
+      437.41
+     ],
+     "label": "Cash and bank balances",
+     "printed": "554,696",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "PIOC",
    "fiscal_year": 2026,
    "metric": "revenue",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "38578528000",
+   "citations": [
+    {
+     "doc": "PIOC-2026",
+     "page": 149,
+     "bbox": [
+      406.77,
+      164.06,
+      453.69,
+      173.06
+     ],
+     "label": "Revenue from contracts with customers - net",
+     "printed": "38,578,528",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "PIOC",
    "fiscal_year": 2026,
    "metric": "profit_after_tax",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "6594152000",
+   "citations": [
+    {
+     "doc": "PIOC-2026",
+     "page": 149,
+     "bbox": [
+      413.56,
+      471.08,
+      453.69,
+      480.08
+     ],
+     "label": "Profit after taxation",
+     "printed": "6,594,152",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "PIOC",
    "fiscal_year": 2026,
    "metric": "total_debt",
-   "status": "not_found",
+   "status": "needs_review",
    "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "citations": [
+    {
+     "doc": "PIOC-2026",
+     "page": 148,
+     "bbox": [
+      461.45,
+      575.3,
+      465.03,
+      585.3
+     ],
+     "label": "Current portion of long-term financing",
+     "printed": "-",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "validated"
+    },
+    {
+     "doc": "PIOC-2026",
+     "page": 148,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "needs_review"
+    },
+    {
+     "doc": "PIOC-2026",
+     "page": 148,
+     "bbox": [
+      461.45,
+      419.3,
+      465.03,
+      429.3
+     ],
+     "label": "Long-term financing",
+     "printed": "-",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "PIOC-2026",
+     "page": 148,
+     "bbox": [
+      461.45,
+      562.3,
+      465.03,
+      572.3
+     ],
+     "label": "Short-term borrowings",
+     "printed": "-",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "PIOC",
    "fiscal_year": 2026,
    "metric": "total_assets",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "79437602000",
+   "citations": [
+    {
+     "doc": "PIOC-2026",
+     "page": 147,
+     "bbox": [
+      399.94,
+      638.3,
+      452.75,
+      648.3
+     ],
+     "label": "TOTAL ASSETS",
+     "printed": "79,437,602",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "PIOC",
    "fiscal_year": 2026,
    "metric": "cash",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "709252000",
+   "citations": [
+    {
+     "doc": "PIOC-2026",
+     "page": 147,
+     "bbox": [
+      414.29,
+      514.3,
+      452.75,
+      524.3
+     ],
+     "label": "Cash and bank balances",
+     "printed": "709,252",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "POWER",
    "fiscal_year": 2024,
    "metric": "revenue",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "31077214000",
+   "citations": [
+    {
+     "doc": "POWER-2024",
+     "page": 147,
+     "bbox": [
+      399.18,
+      180.18,
+      446.97,
+      190.18
+     ],
+     "label": "Revenue from contracts with customers",
+     "printed": "31,077,214",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "POWER",
@@ -2647,79 +4540,335 @@
    "status": "not_found",
    "value_pkr": null,
    "citations": [],
-   "reason": "report not available"
+   "reason": "line not found"
   },
   {
    "ticker": "POWER",
    "fiscal_year": 2024,
    "metric": "total_debt",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "22536402000",
+   "citations": [
+    {
+     "doc": "POWER-2024",
+     "page": 146,
+     "bbox": [
+      397.52,
+      549.71,
+      442.0,
+      559.71
+     ],
+     "label": "Current portion of long-term financing",
+     "printed": "1,389,533",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "validated"
+    },
+    {
+     "doc": "POWER-2024",
+     "page": 146,
+     "bbox": [
+      433.13,
+      437.21,
+      436.46,
+      447.21
+     ],
+     "label": "Long-term lease liability",
+     "printed": "-",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "POWER-2024",
+     "page": 146,
+     "bbox": [
+      433.12,
+      537.21,
+      436.45,
+      547.21
+     ],
+     "label": "Current portion of long-term lease liability",
+     "printed": "-",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "POWER-2024",
+     "page": 146,
+     "bbox": [
+      391.97,
+      412.21,
+      442.01,
+      422.21
+     ],
+     "label": "Long-term financing - secured",
+     "printed": "14,877,802",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "POWER-2024",
+     "page": 146,
+     "bbox": [
+      397.52,
+      524.71,
+      442.0,
+      534.71
+     ],
+     "label": "Short-term financing - secured",
+     "printed": "6,269,067",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "POWER",
    "fiscal_year": 2024,
    "metric": "total_assets",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "47777776000",
+   "citations": [
+    {
+     "doc": "POWER-2024",
+     "page": 145,
+     "bbox": [
+      393.91,
+      574.71,
+      443.95,
+      584.71
+     ],
+     "label": "Total assets",
+     "printed": "47,777,776",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "POWER",
    "fiscal_year": 2024,
    "metric": "cash",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "503468000",
+   "citations": [
+    {
+     "doc": "POWER-2024",
+     "page": 145,
+     "bbox": [
+      407.81,
+      537.21,
+      443.95,
+      547.21
+     ],
+     "label": "Cash and bank balances",
+     "printed": "503,468",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": true,
+   "restated": null
   },
   {
    "ticker": "POWER",
    "fiscal_year": 2025,
    "metric": "revenue",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "29520136000",
+   "citations": [
+    {
+     "doc": "POWER-2025",
+     "page": 147,
+     "bbox": [
+      432.71,
+      179.39,
+      482.75,
+      189.39
+     ],
+     "label": "Revenue from contracts with customers",
+     "printed": "29,520,136",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "POWER",
    "fiscal_year": 2025,
    "metric": "profit_after_tax",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "814996000",
+   "citations": [
+    {
+     "doc": "POWER-2025",
+     "page": 147,
+     "bbox": [
+      446.6,
+      419.39,
+      482.74,
+      429.39
+     ],
+     "label": "Profit / (loss) after taxation and levy",
+     "printed": "814,996",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "POWER",
    "fiscal_year": 2025,
    "metric": "total_debt",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "18582190000",
+   "citations": [
+    {
+     "doc": "POWER-2025",
+     "page": 146,
+     "bbox": [
+      439.37,
+      556.79,
+      483.85,
+      566.79
+     ],
+     "label": "Current portion of long-term financing",
+     "printed": "1,573,523",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "validated"
+    },
+    {
+     "doc": "POWER-2025",
+     "page": 146,
+     "bbox": [
+      453.26,
+      448.79,
+      483.84,
+      458.79
+     ],
+     "label": "Long-term lease liability",
+     "printed": "83,394",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "POWER-2025",
+     "page": 146,
+     "bbox": [
+      453.27,
+      544.79,
+      483.85,
+      554.79
+     ],
+     "label": "Current portion of long-term lease liability",
+     "printed": "12,900",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "POWER-2025",
+     "page": 146,
+     "bbox": [
+      433.8,
+      424.79,
+      483.84,
+      434.79
+     ],
+     "label": "Long-term financing - secured",
+     "printed": "12,601,197",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "POWER-2025",
+     "page": 146,
+     "bbox": [
+      440.11,
+      532.79,
+      483.86,
+      542.79
+     ],
+     "label": "Short-term financing - secured",
+     "printed": "4,311,176",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "POWER",
    "fiscal_year": 2025,
    "metric": "total_assets",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "47680009000",
+   "citations": [
+    {
+     "doc": "POWER-2025",
+     "page": 145,
+     "bbox": [
+      436.07,
+      580.79,
+      486.11,
+      590.79
+     ],
+     "label": "TOTAL ASSETS",
+     "printed": "47,680,009",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "POWER",
    "fiscal_year": 2025,
    "metric": "cash",
-   "status": "not_found",
-   "value_pkr": null,
-   "citations": [],
-   "reason": "report not available"
+   "status": "validated",
+   "value_pkr": "1496175000",
+   "citations": [
+    {
+     "doc": "POWER-2025",
+     "page": 145,
+     "bbox": [
+      441.61,
+      544.79,
+      486.09,
+      554.79
+     ],
+     "label": "Cash and bank balances",
+     "printed": "1,496,175",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
   },
   {
    "ticker": "POWER",
