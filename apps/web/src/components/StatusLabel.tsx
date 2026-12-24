@@ -1,14 +1,8 @@
-import type { Status } from "@/lib/api";
 import styles from "./StatusLabel.module.css";
 
-const TEXT: Record<Status, string> = {
-  answered: "Answered",
-  partial: "Partly answered",
-  refused: "Not answered",
-  error: "Error",
-};
+export type Tone = "good" | "warning" | "neutral" | "critical";
 
-/** The answer's status, in words (colour only repeats it). */
-export function StatusLabel({ status }: { status: Status }) {
-  return <span className={`${styles.label} ${styles[status]}`}>{TEXT[status]}</span>;
+/** A status in words; the colour only repeats it. */
+export function StatusLabel({ tone, children }: { tone: Tone; children: React.ReactNode }) {
+  return <span className={`${styles.label} ${styles[tone]}`}>{children}</span>;
 }

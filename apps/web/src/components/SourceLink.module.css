@@ -11,17 +11,12 @@
   font-family: var(--font-mono);
   font-size: var(--type-small-size);
   line-height: var(--type-small-line);
-  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
   vertical-align: baseline;
 }
 
 .cite:hover {
-  border-color: var(--accent);
-}
-
-.cite[aria-current="true"] {
-  background: var(--accent);
-  color: var(--accent-text);
   border-color: var(--accent);
 }
 
@@ -40,6 +35,7 @@
   gap: var(--space-2);
   text-align: left;
   font-family: var(--font-sans);
+  white-space: normal;
   background: var(--surface-raised);
   color: var(--text);
 }
@@ -49,11 +45,7 @@
   color: var(--accent);
 }
 
-.full[aria-current="true"] {
-  background: var(--accent-soft);
-  color: var(--text);
-}
-
-.full[aria-current="true"] .id {
-  color: var(--accent);
+.printed {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }

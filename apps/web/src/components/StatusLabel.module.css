@@ -7,22 +7,22 @@
   font-weight: var(--type-label-weight);
 }
 
-.answered {
-  background: var(--status-answered-bg);
-  color: var(--status-answered-fg);
+.good {
+  background: var(--status-good-bg);
+  color: var(--status-good-fg);
 }
 
-.partial {
-  background: var(--status-partial-bg);
-  color: var(--status-partial-fg);
+.warning {
+  background: var(--status-warning-bg);
+  color: var(--status-warning-fg);
 }
 
-.refused {
-  background: var(--status-refused-bg);
-  color: var(--status-refused-fg);
+.neutral {
+  background: var(--status-neutral-bg);
+  color: var(--status-neutral-fg);
 }
 
-.error {
-  background: var(--status-error-bg);
-  color: var(--status-error-fg);
+.critical {
+  background: var(--status-critical-bg);
+  color: var(--status-critical-fg);
 }

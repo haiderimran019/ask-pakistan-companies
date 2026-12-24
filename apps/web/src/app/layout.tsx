@@ -7,7 +7,7 @@ import styles from "./layout.module.css";
 export const metadata: Metadata = {
   title: { default: "Ask Pakistan's Companies", template: "%s · Ask Pakistan's Companies" },
   description:
-    "Answers about PSX-listed cement companies' annual reports, with every figure linked to its source page.",
+    "Revenue, profit, debt, assets and cash of PSX-listed cement companies, read from their annual reports, with every figure linked to its source page.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -32,7 +32,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </main>
         <footer className={styles.footer}>
           <p className="muted">
-            Figures come only from validated facts in each company&rsquo;s own unconsolidated
+            Figures come only from validated lines in each company&rsquo;s own unconsolidated
             annual-report statements, and every one links to the page it was printed on. Not
             investment advice.
           </p>

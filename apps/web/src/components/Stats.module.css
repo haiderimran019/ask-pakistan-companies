@@ -38,4 +38,40 @@
   font-weight: var(--type-label-weight);
 }
 
+.lead {
+  max-width: var(--measure);
+  font-size: var(--type-lead-size);
+  line-height: var(--type-lead-line);
+  color: var(--text-muted);
+}
 
+.big {
+  font-size: var(--type-title-size);
+  line-height: var(--type-title-line);
+  font-weight: var(--type-title-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.card p {
+  margin: 0 0 var(--space-1);
+}
+
+.group {
+  margin: var(--space-4) 0 0;
+}
+
+.sources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.report {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}

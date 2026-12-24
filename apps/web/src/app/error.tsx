@@ -1,6 +1,6 @@
 "use client";
 
-export default function AskError({ reset }: { error: Error; reset: () => void }) {
+export default function PageError({ reset }: { error: Error; reset: () => void }) {
   return (
     <>
       <h1>Ask Pakistan&rsquo;s Companies</h1>

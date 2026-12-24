@@ -1,4 +1,6 @@
 .scroll {
+  /* contains absolutely positioned descendants (visually hidden text) in the scroll area */
+  position: relative;
   overflow-x: auto;
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius);
@@ -64,4 +66,10 @@
 .cites {
   display: block;
   margin-top: var(--space-1);
+}
+
+.note {
+  display: block;
+  color: var(--text-muted);
+  font-style: italic;
 }

@@ -1,0 +1,113 @@
+.figure {
+  margin: 0 0 var(--space-6);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+
+.title {
+  font-weight: var(--type-label-weight);
+  margin: 0 0 var(--space-3);
+}
+
+.bars {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--chart-gap);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--chart-label-width) 1fr;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+}
+
+.name {
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.track {
+  position: relative;
+  display: block;
+  height: calc(var(--chart-bar-height) + var(--space-2));
+  margin-right: var(--chart-value-width);
+  border-radius: var(--radius);
+}
+
+.zero {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--chart-grid-width);
+  background: var(--chart-grid);
+}
+
+.bar {
+  position: absolute;
+  top: var(--space-1);
+  height: var(--chart-bar-height);
+  background: var(--chart-series);
+  /* the data end is rounded; the end on the baseline stays square */
+  border-radius: 0 var(--chart-end-radius) var(--chart-end-radius) 0;
+}
+
+.negative {
+  border-radius: var(--chart-end-radius) 0 0 var(--chart-end-radius);
+}
+
+.direct {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  padding-left: var(--space-2);
+  white-space: nowrap;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--type-label-weight);
+}
+
+.tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: var(--layer-tooltip);
+  display: none;
+  flex-direction: column;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.exact {
+  color: var(--text-muted);
+}
+
+.track:hover .tooltip,
+.track:focus-visible .tooltip {
+  display: flex;
+}
+
+.track:hover .bar,
+.track:focus-visible .bar {
+  outline: var(--chart-gap) solid var(--surface);
+  box-shadow: 0 0 0 calc(var(--chart-gap) * 2) var(--chart-series);
+}
+
+@media (max-width: 40rem) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+}

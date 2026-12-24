@@ -1,0 +1,2915 @@
+{
+ "version": 1,
+ "generated_at": "2026-12-24T04:56:13+00:00",
+ "git_sha": "1d2238a-dirty",
+ "pipeline": {
+  "parser": "parse-v2",
+  "detector": "statements-v2",
+  "extractor": "rules-v2",
+  "validator": "validate-v1",
+  "llm_fallback": false
+ },
+ "basis": "unconsolidated",
+ "metrics": [
+  {
+   "code": "revenue",
+   "name": "Revenue",
+   "definition": "Net sales after sales tax, excise duty and discounts, as stated on the statement of profit or loss."
+  },
+  {
+   "code": "profit_after_tax",
+   "name": "Profit after tax",
+   "definition": "Profit or (loss) for the year after taxation, before other comprehensive income."
+  },
+  {
+   "code": "total_debt",
+   "name": "Total debt",
+   "definition": "Long-term financing + its current portion + short-term borrowings + lease liabilities. Shown only when all four are printed."
+  },
+  {
+   "code": "total_assets",
+   "name": "Total assets",
+   "definition": "Total assets as stated on the statement of financial position."
+  },
+  {
+   "code": "cash",
+   "name": "Cash and bank balances",
+   "definition": "Cash and bank balances as stated; short-term investments excluded."
+  }
+ ],
+ "debt_components": {
+  "debt.long_term_financing": "Long-term financing",
+  "debt.current_portion_ltf": "Current portion of long-term financing",
+  "debt.short_term_borrowings": "Short-term borrowings",
+  "debt.lease_liabilities": "Lease liabilities"
+ },
+ "companies": [
+  {
+   "ticker": "ACPL",
+   "name": "Attock Cement Pakistan Limited",
+   "psx_url": "https://dps.psx.com.pk/company/ACPL"
+  },
+  {
+   "ticker": "BWCL",
+   "name": "Bestway Cement Limited",
+   "psx_url": "https://dps.psx.com.pk/company/BWCL"
+  },
+  {
+   "ticker": "CHCC",
+   "name": "Cherat Cement Company Limited",
+   "psx_url": "https://dps.psx.com.pk/company/CHCC"
+  },
+  {
+   "ticker": "DGKC",
+   "name": "D.G. Khan Cement Company Limited",
+   "psx_url": "https://dps.psx.com.pk/company/DGKC"
+  },
+  {
+   "ticker": "FCCL",
+   "name": "Fauji Cement Company Limited",
+   "psx_url": "https://dps.psx.com.pk/company/FCCL"
+  },
+  {
+   "ticker": "KOHC",
+   "name": "Kohat Cement Company Limited",
+   "psx_url": "https://dps.psx.com.pk/company/KOHC"
+  },
+  {
+   "ticker": "LUCK",
+   "name": "Lucky Cement Limited",
+   "psx_url": "https://dps.psx.com.pk/company/LUCK"
+  },
+  {
+   "ticker": "MLCF",
+   "name": "Maple Leaf Cement Factory Limited",
+   "psx_url": "https://dps.psx.com.pk/company/MLCF"
+  },
+  {
+   "ticker": "PIOC",
+   "name": "Pioneer Cement Limited",
+   "psx_url": "https://dps.psx.com.pk/company/PIOC"
+  },
+  {
+   "ticker": "POWER",
+   "name": "Power Cement Limited",
+   "psx_url": "https://dps.psx.com.pk/company/POWER"
+  }
+ ],
+ "documents": [
+  {
+   "id": "ACPL-2024",
+   "ticker": "ACPL",
+   "fiscal_year": 2024,
+   "period_end": "2024-06-30",
+   "label": "Annual Report FY2024 (year ended 30 June 2024)",
+   "url": "https://dps.psx.com.pk/download/document/237751.pdf",
+   "status": "not_available",
+   "note": "manifest status: pending",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "ACPL-2025",
+   "ticker": "ACPL",
+   "fiscal_year": 2025,
+   "period_end": "2025-06-30",
+   "label": "Annual Report FY2025 (year ended 30 June 2025)",
+   "url": "https://attockcement.com/wp-content/uploads/2025/08/Attock-Annual-Report-2025.pdf",
+   "status": "not_available",
+   "note": "manifest status: pending",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "ACPL-2026",
+   "ticker": "ACPL",
+   "fiscal_year": 2026,
+   "period_end": "2026-06-30",
+   "label": "Annual Report FY2026 (year ended 30 June 2026)",
+   "url": "https://dps.psx.com.pk/download/document/282102.pdf",
+   "status": "not_available",
+   "note": "manifest status: pending",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "BWCL-2024",
+   "ticker": "BWCL",
+   "fiscal_year": 2024,
+   "period_end": "2024-06-30",
+   "label": "Annual Report FY2024 (year ended 30 June 2024)",
+   "url": "https://financials.psx.com.pk/lib/DownloadPDF.php?id=235046",
+   "status": "processed",
+   "note": "",
+   "pages": 106,
+   "statements": {
+    "profit_or_loss": [
+     35,
+     36
+    ],
+    "balance_sheet": [
+     33,
+     34
+    ],
+    "cash_flow": [
+     38,
+     39
+    ]
+   }
+  },
+  {
+   "id": "BWCL-2025",
+   "ticker": "BWCL",
+   "fiscal_year": 2025,
+   "period_end": "2025-06-30",
+   "label": "Annual Report FY2025 (year ended 30 June 2025)",
+   "url": "https://dps.psx.com.pk/download/document/256984.pdf",
+   "status": "processed",
+   "note": "",
+   "pages": 98,
+   "statements": {
+    "profit_or_loss": [
+     35,
+     36
+    ],
+    "balance_sheet": [
+     33,
+     34
+    ],
+    "cash_flow": [
+     38,
+     38
+    ]
+   }
+  },
+  {
+   "id": "BWCL-2026",
+   "ticker": "BWCL",
+   "fiscal_year": 2026,
+   "period_end": "2026-06-30",
+   "label": "Annual Report FY2026 (year ended 30 June 2026)",
+   "url": "https://www.bestway.com.pk/wp-content/uploads/2026/08/Annual-Report-2026.pdf",
+   "status": "processed",
+   "note": "",
+   "pages": 168,
+   "statements": {
+    "profit_or_loss": [
+     40,
+     40
+    ],
+    "balance_sheet": [
+     38,
+     39
+    ],
+    "cash_flow": [
+     43,
+     43
+    ]
+   }
+  },
+  {
+   "id": "CHCC-2024",
+   "ticker": "CHCC",
+   "fiscal_year": 2024,
+   "period_end": "2024-06-30",
+   "label": "Annual Report FY2024 (year ended 30 June 2024)",
+   "url": "https://gfg.com.pk/cccl/wp-content/uploads/2024/09/CCL-A.R.-2024-Final.pdf",
+   "status": "processed",
+   "note": "",
+   "pages": 304,
+   "statements": {
+    "profit_or_loss": [
+     235,
+     235
+    ],
+    "balance_sheet": [
+     234,
+     234
+    ],
+    "cash_flow": [
+     237,
+     237
+    ]
+   }
+  },
+  {
+   "id": "CHCC-2025",
+   "ticker": "CHCC",
+   "fiscal_year": 2025,
+   "period_end": "2025-06-30",
+   "label": "Annual Report FY2025 (year ended 30 June 2025)",
+   "url": "https://gfg.com.pk/cccl/wp-content/uploads/2025/09/CCL-Annual-Report-2025-4-9-25.pdf",
+   "status": "processed",
+   "note": "",
+   "pages": 166,
+   "statements": {
+    "profit_or_loss": [
+     135,
+     135
+    ],
+    "balance_sheet": [
+     140,
+     141
+    ]
+   }
+  },
+  {
+   "id": "CHCC-2026",
+   "ticker": "CHCC",
+   "fiscal_year": 2026,
+   "period_end": "2026-06-30",
+   "label": "Annual Report FY2026 (year ended 30 June 2026)",
+   "url": "https://dps.psx.com.pk/download/document/283180.pdf",
+   "status": "download_failed",
+   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "DGKC-2024",
+   "ticker": "DGKC",
+   "fiscal_year": 2024,
+   "period_end": "2024-06-30",
+   "label": "Annual Report FY2024 (year ended 30 June 2024)",
+   "url": "https://www.dgcement.com/financial-reports/DGAnnual2024.pdf",
+   "status": "download_failed",
+   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "DGKC-2025",
+   "ticker": "DGKC",
+   "fiscal_year": 2025,
+   "period_end": "2025-06-30",
+   "label": "Annual Report FY2025 (year ended 30 June 2025)",
+   "url": "https://www.dgcement.com/financial-reports/DGAnnual2025.pdf",
+   "status": "download_failed",
+   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "DGKC-2026",
+   "ticker": "DGKC",
+   "fiscal_year": 2026,
+   "period_end": "2026-06-30",
+   "label": "Annual Report FY2026 (year ended 30 June 2026)",
+   "url": "https://www.dgcement.com/financial-reports/DGAnnual2026.pdf",
+   "status": "download_failed",
+   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "FCCL-2024",
+   "ticker": "FCCL",
+   "fiscal_year": 2024,
+   "period_end": "2024-06-30",
+   "label": "Annual Report FY2024 (year ended 30 June 2024)",
+   "url": "https://dps.psx.com.pk/download/document/237287.pdf",
+   "status": "download_failed",
+   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "FCCL-2025",
+   "ticker": "FCCL",
+   "fiscal_year": 2025,
+   "period_end": "2025-06-30",
+   "label": "Annual Report FY2025 (year ended 30 June 2025)",
+   "url": "https://dps.psx.com.pk/download/document/259049.pdf",
+   "status": "download_failed",
+   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "FCCL-2026",
+   "ticker": "FCCL",
+   "fiscal_year": 2026,
+   "period_end": "2026-06-30",
+   "label": "Annual Report FY2026 (year ended 30 June 2026)",
+   "url": "https://dps.psx.com.pk/download/document/282314.pdf",
+   "status": "download_failed",
+   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "KOHC-2024",
+   "ticker": "KOHC",
+   "fiscal_year": 2024,
+   "period_end": "2024-06-30",
+   "label": "Annual Report FY2024 (year ended 30 June 2024)",
+   "url": "https://www.kohatcement.com/pdf_files/reports/638627682528324242_Kohat_Cement_Annual_Report-2024.pdf",
+   "status": "processed",
+   "note": "",
+   "pages": 132,
+   "statements": {
+    "profit_or_loss": [
+     60,
+     60
+    ],
+    "balance_sheet": [
+     58,
+     59
+    ],
+    "cash_flow": [
+     63,
+     63
+    ]
+   }
+  },
+  {
+   "id": "KOHC-2025",
+   "ticker": "KOHC",
+   "fiscal_year": 2025,
+   "period_end": "2025-06-30",
+   "label": "Annual Report FY2025 (year ended 30 June 2025)",
+   "url": "https://www.kohatcement.com/pdf_files/reports/638941365011906568_Kohat_Cement_Annual_Report_2025.pdf",
+   "status": "processed",
+   "note": "",
+   "pages": 140,
+   "statements": {
+    "profit_or_loss": [
+     70,
+     70
+    ],
+    "balance_sheet": [
+     68,
+     69
+    ],
+    "cash_flow": [
+     73,
+     73
+    ]
+   }
+  },
+  {
+   "id": "KOHC-2026",
+   "ticker": "KOHC",
+   "fiscal_year": 2026,
+   "period_end": "2026-06-30",
+   "label": "Annual Report FY2026 (year ended 30 June 2026)",
+   "url": "https://www.kohatcement.com/pdf_files/reports/639264929004034218_Kohat_Cement_AR_2026.pdf",
+   "status": "processed",
+   "note": "",
+   "pages": 226,
+   "statements": {
+    "profit_or_loss": [
+     74,
+     74
+    ],
+    "balance_sheet": [
+     72,
+     73
+    ],
+    "cash_flow": [
+     77,
+     77
+    ]
+   }
+  },
+  {
+   "id": "LUCK-2024",
+   "ticker": "LUCK",
+   "fiscal_year": 2024,
+   "period_end": "2024-06-30",
+   "label": "Annual Report FY2024 (year ended 30 June 2024)",
+   "url": "https://assets.lucky-cement.com/Annual_Report_2024_1b79aefdee.pdf",
+   "status": "not_available",
+   "note": "manifest status: blocked",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "LUCK-2025",
+   "ticker": "LUCK",
+   "fiscal_year": 2025,
+   "period_end": "2025-06-30",
+   "label": "Annual Report FY2025 (year ended 30 June 2025)",
+   "url": "https://assets.lucky-cement.com/Annual_Report_2025_7c9f8f1249.pdf",
+   "status": "not_available",
+   "note": "manifest status: blocked",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "LUCK-2026",
+   "ticker": "LUCK",
+   "fiscal_year": 2026,
+   "period_end": "2026-06-30",
+   "label": "Annual Report FY2026 (year ended 30 June 2026)",
+   "url": "https://assets.lucky-cement.com/AR_2026_de6f00127f.pdf",
+   "status": "not_available",
+   "note": "manifest status: blocked",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "MLCF-2024",
+   "ticker": "MLCF",
+   "fiscal_year": 2024,
+   "period_end": "2024-06-30",
+   "label": "Annual Report FY2024 (year ended 30 June 2024)",
+   "url": "https://dps.psx.com.pk/download/document/238846.pdf",
+   "status": "download_failed",
+   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "MLCF-2025",
+   "ticker": "MLCF",
+   "fiscal_year": 2025,
+   "period_end": "2025-06-30",
+   "label": "Annual Report FY2025 (year ended 30 June 2025)",
+   "url": "https://financials.psx.com.pk/lib/DownloadPDF.php?id=260032",
+   "status": "download_failed",
+   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "MLCF-2026",
+   "ticker": "MLCF",
+   "fiscal_year": 2026,
+   "period_end": "2026-06-30",
+   "label": "Annual Report FY2026 (year ended 30 June 2026)",
+   "url": "https://dps.psx.com.pk/download/document/281787.pdf",
+   "status": "download_failed",
+   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "PIOC-2024",
+   "ticker": "PIOC",
+   "fiscal_year": 2024,
+   "period_end": "2024-06-30",
+   "label": "Annual Report FY2024 (year ended 30 June 2024)",
+   "url": "https://pioneercement.com/cp_content/uploads/2024/annual-accounts-2024.pdf",
+   "status": "download_failed",
+   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "PIOC-2025",
+   "ticker": "PIOC",
+   "fiscal_year": 2025,
+   "period_end": "2025-06-30",
+   "label": "Annual Report FY2025 (year ended 30 June 2025)",
+   "url": "https://pioneercement.com/cp_content/uploads/2025/annual-accounts-2025.pdf",
+   "status": "download_failed",
+   "note": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "PIOC-2026",
+   "ticker": "PIOC",
+   "fiscal_year": 2026,
+   "period_end": "2026-06-30",
+   "label": "Annual Report FY2026 (year ended 30 June 2026)",
+   "url": "https://pioneercement.com/cp_content/uploads/2026/annual-accounts-2026.pdf",
+   "status": "download_failed",
+   "note": "ReadTimeout: The read operation timed out",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "POWER-2024",
+   "ticker": "POWER",
+   "fiscal_year": 2024,
+   "period_end": "2024-06-30",
+   "label": "Annual Report FY2024 (year ended 30 June 2024)",
+   "url": "https://powercement.com.pk/wp-content/uploads/2024/10/PCL-Annual-Report-2024.pdf",
+   "status": "download_failed",
+   "note": "DownloadTimeoutError: https://powercement.com.pk/wp-content/uploads/2024/10/PCL-Annual-Report-2024.pdf: only 6367029 bytes after 600s",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "POWER-2025",
+   "ticker": "POWER",
+   "fiscal_year": 2025,
+   "period_end": "2025-06-30",
+   "label": "Annual Report FY2025 (year ended 30 June 2025)",
+   "url": "https://powercement.com.pk/wp-content/uploads/2025/10/Annual-Report-30-9-2025.pdf",
+   "status": "download_failed",
+   "note": "DownloadTimeoutError: https://powercement.com.pk/wp-content/uploads/2025/10/Annual-Report-30-9-2025.pdf: only 20575029 bytes after 600s",
+   "pages": 0,
+   "statements": {}
+  },
+  {
+   "id": "POWER-2026",
+   "ticker": "POWER",
+   "fiscal_year": 2026,
+   "period_end": "2026-06-30",
+   "label": "Annual Report FY2026 (year ended 30 June 2026)",
+   "url": "https://powercement.com.pk/wp-content/uploads/2026/09/PCL-Annual-Report-2026.pdf",
+   "status": "processed",
+   "note": "",
+   "pages": 241,
+   "statements": {
+    "profit_or_loss": [
+     168,
+     168
+    ],
+    "balance_sheet": [
+     166,
+     167
+    ],
+    "cash_flow": [
+     170,
+     170
+    ]
+   }
+  }
+ ],
+ "facts": [
+  {
+   "ticker": "ACPL",
+   "fiscal_year": 2024,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "ACPL",
+   "fiscal_year": 2024,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "ACPL",
+   "fiscal_year": 2024,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "ACPL",
+   "fiscal_year": 2024,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "ACPL",
+   "fiscal_year": 2024,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "ACPL",
+   "fiscal_year": 2025,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "ACPL",
+   "fiscal_year": 2025,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "ACPL",
+   "fiscal_year": 2025,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "ACPL",
+   "fiscal_year": 2025,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "ACPL",
+   "fiscal_year": 2025,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "ACPL",
+   "fiscal_year": 2026,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "ACPL",
+   "fiscal_year": 2026,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "ACPL",
+   "fiscal_year": 2026,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "ACPL",
+   "fiscal_year": 2026,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "ACPL",
+   "fiscal_year": 2026,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "BWCL",
+   "fiscal_year": 2024,
+   "metric": "revenue",
+   "status": "validated",
+   "value_pkr": "103922263000",
+   "citations": [
+    {
+     "doc": "BWCL-2024",
+     "page": 35,
+     "bbox": [
+      397.89,
+      245.3,
+      448.51,
+      254.3
+     ],
+     "label": "Net turnover",
+     "printed": "103,922,263",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "BWCL",
+   "fiscal_year": 2024,
+   "metric": "profit_after_tax",
+   "status": "needs_review",
+   "value_pkr": null,
+   "citations": [
+    {
+     "doc": "BWCL-2024",
+     "page": 35,
+     "bbox": [
+      403.6,
+      440.34,
+      448.52,
+      449.34
+     ],
+     "label": "Profit for the year",
+     "printed": "13,768,575",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "needs_review"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "BWCL",
+   "fiscal_year": 2024,
+   "metric": "total_debt",
+   "status": "needs_review",
+   "value_pkr": null,
+   "citations": [
+    {
+     "doc": "BWCL-2024",
+     "page": 33,
+     "bbox": [
+      414.89,
+      380.34,
+      455.33,
+      389.34
+     ],
+     "label": "Current portion of long term financing",
+     "printed": "8,770,992",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "validated"
+    },
+    {
+     "doc": "BWCL-2024",
+     "page": 33,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "needs_review"
+    },
+    {
+     "doc": "BWCL-2024",
+     "page": 33,
+     "bbox": [
+      409.79,
+      293.94,
+      455.33,
+      302.94
+     ],
+     "label": "Long term financing",
+     "printed": "40,682,768",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "BWCL-2024",
+     "page": 33,
+     "bbox": [
+      409.79,
+      369.54,
+      455.33,
+      378.54
+     ],
+     "label": "Short-term borrowings",
+     "printed": "12,885,088",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "BWCL",
+   "fiscal_year": 2024,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "line not found"
+  },
+  {
+   "ticker": "BWCL",
+   "fiscal_year": 2024,
+   "metric": "cash",
+   "status": "validated",
+   "value_pkr": "26827335000",
+   "citations": [
+    {
+     "doc": "BWCL-2024",
+     "page": 34,
+     "bbox": [
+      396.88,
+      464.69,
+      446.59,
+      474.65
+     ],
+     "label": "Cash and bank balances",
+     "printed": "26,827,335",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": true,
+   "restated": null
+  },
+  {
+   "ticker": "BWCL",
+   "fiscal_year": 2025,
+   "metric": "revenue",
+   "status": "validated",
+   "value_pkr": "107758553000",
+   "citations": [
+    {
+     "doc": "BWCL-2025",
+     "page": 35,
+     "bbox": [
+      398.03,
+      245.3,
+      448.66,
+      254.3
+     ],
+     "label": "Net turnover",
+     "printed": "107,758,553",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "BWCL",
+   "fiscal_year": 2025,
+   "metric": "profit_after_tax",
+   "status": "needs_review",
+   "value_pkr": null,
+   "citations": [
+    {
+     "doc": "BWCL-2025",
+     "page": 35,
+     "bbox": [
+      403.13,
+      440.26,
+      448.66,
+      449.26
+     ],
+     "label": "Profit for the year",
+     "printed": "23,864,368",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "needs_review"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "BWCL",
+   "fiscal_year": 2025,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "not every debt component was found"
+  },
+  {
+   "ticker": "BWCL",
+   "fiscal_year": 2025,
+   "metric": "total_assets",
+   "status": "validated",
+   "value_pkr": "275490698000",
+   "citations": [
+    {
+     "doc": "BWCL-2025",
+     "page": 34,
+     "bbox": [
+      398.84,
+      517.29,
+      449.47,
+      526.29
+     ],
+     "label": "Total assets",
+     "printed": "275,490,698",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "BWCL",
+   "fiscal_year": 2025,
+   "metric": "cash",
+   "status": "validated",
+   "value_pkr": "1187558000",
+   "citations": [
+    {
+     "doc": "BWCL-2025",
+     "page": 34,
+     "bbox": [
+      409.03,
+      442.32,
+      449.46,
+      451.32
+     ],
+     "label": "Cash and bank balances",
+     "printed": "1,187,558",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "BWCL",
+   "fiscal_year": 2026,
+   "metric": "revenue",
+   "status": "validated",
+   "value_pkr": "108282172000",
+   "citations": [
+    {
+     "doc": "BWCL-2026",
+     "page": 40,
+     "bbox": [
+      399.23,
+      244.65,
+      451.49,
+      253.65
+     ],
+     "label": "Net turnover",
+     "printed": "108,282,172",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "BWCL",
+   "fiscal_year": 2026,
+   "metric": "profit_after_tax",
+   "status": "validated",
+   "value_pkr": "25756649000",
+   "citations": [
+    {
+     "doc": "BWCL-2026",
+     "page": 40,
+     "bbox": [
+      404.56,
+      439.62,
+      451.49,
+      448.62
+     ],
+     "label": "Profit for the year",
+     "printed": "25,756,649",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "BWCL",
+   "fiscal_year": 2026,
+   "metric": "total_debt",
+   "status": "needs_review",
+   "value_pkr": null,
+   "citations": [
+    {
+     "doc": "BWCL-2026",
+     "page": 38,
+     "bbox": [
+      413.72,
+      390.49,
+      455.32,
+      399.49
+     ],
+     "label": "Current portion of long term financing",
+     "printed": "9,642,106",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "validated"
+    },
+    {
+     "doc": "BWCL-2026",
+     "page": 38,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "needs_review"
+    },
+    {
+     "doc": "BWCL-2026",
+     "page": 38,
+     "bbox": [
+      408.4,
+      304.09,
+      455.32,
+      313.09
+     ],
+     "label": "Long term financing",
+     "printed": "21,089,872",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "BWCL-2026",
+     "page": 38,
+     "bbox": [
+      408.4,
+      379.69,
+      455.32,
+      388.69
+     ],
+     "label": "Short-term borrowings",
+     "printed": "20,474,149",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "BWCL",
+   "fiscal_year": 2026,
+   "metric": "total_assets",
+   "status": "validated",
+   "value_pkr": "290695612000",
+   "citations": [
+    {
+     "doc": "BWCL-2026",
+     "page": 39,
+     "bbox": [
+      400.22,
+      580.27,
+      452.47,
+      589.27
+     ],
+     "label": "(unlabelled total of assets = sum of asset subtotals)",
+     "printed": "290,695,612",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "BWCL",
+   "fiscal_year": 2026,
+   "metric": "cash",
+   "status": "validated",
+   "value_pkr": "1791796000",
+   "citations": [
+    {
+     "doc": "BWCL-2026",
+     "page": 39,
+     "bbox": [
+      410.86,
+      494.68,
+      452.47,
+      503.68
+     ],
+     "label": "Cash and bank balances",
+     "printed": "1,791,796",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "CHCC",
+   "fiscal_year": 2024,
+   "metric": "revenue",
+   "status": "validated",
+   "value_pkr": "38433747000",
+   "citations": [
+    {
+     "doc": "CHCC-2024",
+     "page": 235,
+     "bbox": [
+      407.38,
+      172.35,
+      457.42,
+      182.35
+     ],
+     "label": "Turnover – net",
+     "printed": "38,433,747",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "CHCC",
+   "fiscal_year": 2024,
+   "metric": "profit_after_tax",
+   "status": "validated",
+   "value_pkr": "5499751000",
+   "citations": [
+    {
+     "doc": "CHCC-2024",
+     "page": 235,
+     "bbox": [
+      412.97,
+      511.71,
+      457.45,
+      521.71
+     ],
+     "label": "Profit after tax",
+     "printed": "5,499,751",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "CHCC",
+   "fiscal_year": 2024,
+   "metric": "total_debt",
+   "status": "validated",
+   "value_pkr": "4751949000",
+   "citations": [
+    {
+     "doc": "CHCC-2024",
+     "page": 234,
+     "bbox": [
+      403.41,
+      606.66,
+      439.55,
+      616.66
+     ],
+     "label": "Current maturity of long-term financings",
+     "printed": "108,966",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "validated"
+    },
+    {
+     "doc": "CHCC-2024",
+     "page": 234,
+     "bbox": [
+      408.9,
+      497.55,
+      439.48,
+      507.55
+     ],
+     "label": "Lease liabilities",
+     "printed": "25,334",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "CHCC-2024",
+     "page": 234,
+     "bbox": [
+      408.98,
+      616.72,
+      439.56,
+      626.72
+     ],
+     "label": "Current portion of lease liabilities",
+     "printed": "13,852",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "CHCC-2024",
+     "page": 234,
+     "bbox": [
+      394.99,
+      487.61,
+      439.47,
+      497.61
+     ],
+     "label": "Long-term financings",
+     "printed": "2,714,802",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "CHCC-2024",
+     "page": 234,
+     "bbox": [
+      395.06,
+      596.6,
+      439.54,
+      606.6
+     ],
+     "label": "Short-term borrowings",
+     "printed": "1,888,995",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "CHCC",
+   "fiscal_year": 2024,
+   "metric": "total_assets",
+   "status": "validated",
+   "value_pkr": "41034052000",
+   "citations": [
+    {
+     "doc": "CHCC-2024",
+     "page": 234,
+     "bbox": [
+      389.17,
+      391.29,
+      439.21,
+      401.29
+     ],
+     "label": "TOTAL ASSETS",
+     "printed": "41,034,052",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "CHCC",
+   "fiscal_year": 2024,
+   "metric": "cash",
+   "status": "validated",
+   "value_pkr": "429514000",
+   "citations": [
+    {
+     "doc": "CHCC-2024",
+     "page": 234,
+     "bbox": [
+      403.32,
+      362.79,
+      439.46,
+      372.79
+     ],
+     "label": "Cash and bank balances",
+     "printed": "429,514",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "CHCC",
+   "fiscal_year": 2025,
+   "metric": "revenue",
+   "status": "validated",
+   "value_pkr": "37810806000",
+   "citations": [
+    {
+     "doc": "CHCC-2025",
+     "page": 135,
+     "bbox": [
+      389.38,
+      161.01,
+      439.42,
+      171.01
+     ],
+     "label": "Turnover – net",
+     "printed": "37,810,806",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "CHCC",
+   "fiscal_year": 2025,
+   "metric": "profit_after_tax",
+   "status": "validated",
+   "value_pkr": "8681356000",
+   "citations": [
+    {
+     "doc": "CHCC-2025",
+     "page": 135,
+     "bbox": [
+      1005.95,
+      151.0,
+      1050.43,
+      161.0
+     ],
+     "label": "Profit after tax",
+     "printed": "8,681,356",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "CHCC",
+   "fiscal_year": 2025,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "not every debt component was found"
+  },
+  {
+   "ticker": "CHCC",
+   "fiscal_year": 2025,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "line not found"
+  },
+  {
+   "ticker": "CHCC",
+   "fiscal_year": 2025,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "line not found"
+  },
+  {
+   "ticker": "CHCC",
+   "fiscal_year": 2026,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "CHCC",
+   "fiscal_year": 2026,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "CHCC",
+   "fiscal_year": 2026,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "CHCC",
+   "fiscal_year": 2026,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "CHCC",
+   "fiscal_year": 2026,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "DGKC",
+   "fiscal_year": 2024,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "DGKC",
+   "fiscal_year": 2024,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "DGKC",
+   "fiscal_year": 2024,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "DGKC",
+   "fiscal_year": 2024,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "DGKC",
+   "fiscal_year": 2024,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "DGKC",
+   "fiscal_year": 2025,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "DGKC",
+   "fiscal_year": 2025,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "DGKC",
+   "fiscal_year": 2025,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "DGKC",
+   "fiscal_year": 2025,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "DGKC",
+   "fiscal_year": 2025,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "DGKC",
+   "fiscal_year": 2026,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "DGKC",
+   "fiscal_year": 2026,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "DGKC",
+   "fiscal_year": 2026,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "DGKC",
+   "fiscal_year": 2026,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "DGKC",
+   "fiscal_year": 2026,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "FCCL",
+   "fiscal_year": 2024,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "FCCL",
+   "fiscal_year": 2024,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "FCCL",
+   "fiscal_year": 2024,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "FCCL",
+   "fiscal_year": 2024,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "FCCL",
+   "fiscal_year": 2024,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "FCCL",
+   "fiscal_year": 2025,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "FCCL",
+   "fiscal_year": 2025,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "FCCL",
+   "fiscal_year": 2025,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "FCCL",
+   "fiscal_year": 2025,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "FCCL",
+   "fiscal_year": 2025,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "FCCL",
+   "fiscal_year": 2026,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "FCCL",
+   "fiscal_year": 2026,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "FCCL",
+   "fiscal_year": 2026,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "FCCL",
+   "fiscal_year": 2026,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "FCCL",
+   "fiscal_year": 2026,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "KOHC",
+   "fiscal_year": 2024,
+   "metric": "revenue",
+   "status": "validated",
+   "value_pkr": "38647767972",
+   "citations": [
+    {
+     "doc": "KOHC-2024",
+     "page": 60,
+     "bbox": [
+      388.22,
+      178.17,
+      449.0,
+      187.17
+     ],
+     "label": "Sales–net",
+     "printed": "38,647,767,972",
+     "unit_scale": 1,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "KOHC",
+   "fiscal_year": 2024,
+   "metric": "profit_after_tax",
+   "status": "validated",
+   "value_pkr": "8893454788",
+   "citations": [
+    {
+     "doc": "KOHC-2024",
+     "page": 60,
+     "bbox": [
+      393.27,
+      439.62,
+      449.0,
+      448.62
+     ],
+     "label": "Profit after taxation",
+     "printed": "8,893,454,788",
+     "unit_scale": 1,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": true,
+   "restated": null
+  },
+  {
+   "ticker": "KOHC",
+   "fiscal_year": 2024,
+   "metric": "total_debt",
+   "status": "needs_review",
+   "value_pkr": null,
+   "citations": [
+    {
+     "doc": "KOHC-2024",
+     "page": 58,
+     "bbox": [
+      393.27,
+      395.61,
+      449.0,
+      404.61
+     ],
+     "label": "Current portion of long term financing",
+     "printed": "1,034,355,873",
+     "unit_scale": 1,
+     "component": "debt.current_portion_ltf",
+     "status": "validated"
+    },
+    {
+     "doc": "KOHC-2024",
+     "page": 58,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1,
+     "component": "debt.lease_liabilities",
+     "status": "needs_review"
+    },
+    {
+     "doc": "KOHC-2024",
+     "page": 58,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1,
+     "component": "debt.long_term_financing",
+     "status": "needs_review"
+    },
+    {
+     "doc": "KOHC-2024",
+     "page": 58,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1,
+     "component": "debt.short_term_borrowings",
+     "status": "needs_review"
+    }
+   ],
+   "restatement_pending": true,
+   "restated": null
+  },
+  {
+   "ticker": "KOHC",
+   "fiscal_year": 2024,
+   "metric": "total_assets",
+   "status": "validated",
+   "value_pkr": "58843295197",
+   "citations": [
+    {
+     "doc": "KOHC-2024",
+     "page": 59,
+     "bbox": [
+      406.22,
+      547.57,
+      467.0,
+      556.57
+     ],
+     "label": "(unlabelled total of assets = sum of asset subtotals)",
+     "printed": "58,843,295,197",
+     "unit_scale": 1,
+     "component": "total_assets",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "KOHC",
+   "fiscal_year": 2024,
+   "metric": "cash",
+   "status": "validated",
+   "value_pkr": "1102649172",
+   "citations": [
+    {
+     "doc": "KOHC-2024",
+     "page": 59,
+     "bbox": [
+      411.27,
+      404.11,
+      467.0,
+      413.11
+     ],
+     "label": "Cash and bank balances",
+     "printed": "1,102,649,172",
+     "unit_scale": 1,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "KOHC",
+   "fiscal_year": 2025,
+   "metric": "revenue",
+   "status": "validated",
+   "value_pkr": "37535700372",
+   "citations": [
+    {
+     "doc": "KOHC-2025",
+     "page": 70,
+     "bbox": [
+      388.22,
+      169.17,
+      449.0,
+      178.17
+     ],
+     "label": "Sales-net",
+     "printed": "37,535,700,372",
+     "unit_scale": 1,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "KOHC",
+   "fiscal_year": 2025,
+   "metric": "profit_after_tax",
+   "status": "validated",
+   "value_pkr": "11575154071",
+   "citations": [
+    {
+     "doc": "KOHC-2025",
+     "page": 70,
+     "bbox": [
+      388.22,
+      448.1,
+      449.0,
+      457.1
+     ],
+     "label": "Profit after taxation",
+     "printed": "11,575,154,071",
+     "unit_scale": 1,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "KOHC",
+   "fiscal_year": 2025,
+   "metric": "total_debt",
+   "status": "needs_review",
+   "value_pkr": null,
+   "citations": [
+    {
+     "doc": "KOHC-2025",
+     "page": 68,
+     "bbox": [
+      400.07,
+      386.62,
+      449.0,
+      395.62
+     ],
+     "label": "Current portion of long term financing",
+     "printed": "837,359,258",
+     "unit_scale": 1,
+     "component": "debt.current_portion_ltf",
+     "status": "validated"
+    },
+    {
+     "doc": "KOHC-2025",
+     "page": 68,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1,
+     "component": "debt.lease_liabilities",
+     "status": "needs_review"
+    },
+    {
+     "doc": "KOHC-2025",
+     "page": 68,
+     "bbox": [
+      393.27,
+      286.64,
+      449.0,
+      295.64
+     ],
+     "label": "Long term financing - secured",
+     "printed": "1,448,977,799",
+     "unit_scale": 1,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "KOHC-2025",
+     "page": 68,
+     "bbox": [
+      410.17,
+      464.59,
+      449.0,
+      473.59
+     ],
+     "label": "Short term borrowings - secured",
+     "printed": "3,704,884",
+     "unit_scale": 1,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "KOHC",
+   "fiscal_year": 2025,
+   "metric": "total_assets",
+   "status": "validated",
+   "value_pkr": "66794311768",
+   "citations": [
+    {
+     "doc": "KOHC-2025",
+     "page": 69,
+     "bbox": [
+      406.22,
+      538.57,
+      467.0,
+      547.57
+     ],
+     "label": "(unlabelled total of assets = sum of asset subtotals)",
+     "printed": "66,794,311,768",
+     "unit_scale": 1,
+     "component": "total_assets",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "KOHC",
+   "fiscal_year": 2025,
+   "metric": "cash",
+   "status": "validated",
+   "value_pkr": "1450702723",
+   "citations": [
+    {
+     "doc": "KOHC-2025",
+     "page": 69,
+     "bbox": [
+      411.27,
+      395.11,
+      467.0,
+      404.11
+     ],
+     "label": "Cash and bank balances",
+     "printed": "1,450,702,723",
+     "unit_scale": 1,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "KOHC",
+   "fiscal_year": 2026,
+   "metric": "revenue",
+   "status": "validated",
+   "value_pkr": "38530653234",
+   "citations": [
+    {
+     "doc": "KOHC-2026",
+     "page": 74,
+     "bbox": [
+      384.68,
+      175.0,
+      449.0,
+      184.0
+     ],
+     "label": "Revenue from contract with customers - net",
+     "printed": "38,530,653,234",
+     "unit_scale": 1,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "KOHC",
+   "fiscal_year": 2026,
+   "metric": "profit_after_tax",
+   "status": "validated",
+   "value_pkr": "10696850565",
+   "citations": [
+    {
+     "doc": "KOHC-2026",
+     "page": 74,
+     "bbox": [
+      385.72,
+      427.93,
+      448.99,
+      436.93
+     ],
+     "label": "Profit after taxation",
+     "printed": "10,696,850,565",
+     "unit_scale": 1,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "KOHC",
+   "fiscal_year": 2026,
+   "metric": "total_debt",
+   "status": "needs_review",
+   "value_pkr": null,
+   "citations": [
+    {
+     "doc": "KOHC-2026",
+     "page": 72,
+     "bbox": [
+      397.46,
+      392.44,
+      448.99,
+      401.44
+     ],
+     "label": "Current portion of long term financing",
+     "printed": "907,280,338",
+     "unit_scale": 1,
+     "component": "debt.current_portion_ltf",
+     "status": "validated"
+    },
+    {
+     "doc": "KOHC-2026",
+     "page": 72,
+     "bbox": null,
+     "label": "",
+     "printed": "",
+     "unit_scale": 1,
+     "component": "debt.lease_liabilities",
+     "status": "needs_review"
+    },
+    {
+     "doc": "KOHC-2026",
+     "page": 72,
+     "bbox": [
+      396.23,
+      292.47,
+      448.99,
+      301.47
+     ],
+     "label": "Long term financing - secured",
+     "printed": "3,215,497,163",
+     "unit_scale": 1,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "KOHC-2026",
+     "page": 72,
+     "bbox": [
+      398.86,
+      470.42,
+      448.99,
+      479.42
+     ],
+     "label": "Short term borrowings - secured",
+     "printed": "2,191,282,193",
+     "unit_scale": 1,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "KOHC",
+   "fiscal_year": 2026,
+   "metric": "total_assets",
+   "status": "validated",
+   "value_pkr": "80016078548",
+   "citations": [
+    {
+     "doc": "KOHC-2026",
+     "page": 73,
+     "bbox": [
+      404.68,
+      535.91,
+      466.98,
+      544.91
+     ],
+     "label": "(unlabelled total of assets = sum of asset subtotals)",
+     "printed": "80,016,078,548",
+     "unit_scale": 1,
+     "component": "total_assets",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "KOHC",
+   "fiscal_year": 2026,
+   "metric": "cash",
+   "status": "validated",
+   "value_pkr": "1716473750",
+   "citations": [
+    {
+     "doc": "KOHC-2026",
+     "page": 73,
+     "bbox": [
+      415.13,
+      413.94,
+      466.98,
+      422.94
+     ],
+     "label": "Cash and bank balances",
+     "printed": "1,716,473,750",
+     "unit_scale": 1,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "LUCK",
+   "fiscal_year": 2024,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "LUCK",
+   "fiscal_year": 2024,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "LUCK",
+   "fiscal_year": 2024,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "LUCK",
+   "fiscal_year": 2024,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "LUCK",
+   "fiscal_year": 2024,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "LUCK",
+   "fiscal_year": 2025,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "LUCK",
+   "fiscal_year": 2025,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "LUCK",
+   "fiscal_year": 2025,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "LUCK",
+   "fiscal_year": 2025,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "LUCK",
+   "fiscal_year": 2025,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "LUCK",
+   "fiscal_year": 2026,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "LUCK",
+   "fiscal_year": 2026,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "LUCK",
+   "fiscal_year": 2026,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "LUCK",
+   "fiscal_year": 2026,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "LUCK",
+   "fiscal_year": 2026,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "MLCF",
+   "fiscal_year": 2024,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "MLCF",
+   "fiscal_year": 2024,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "MLCF",
+   "fiscal_year": 2024,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "MLCF",
+   "fiscal_year": 2024,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "MLCF",
+   "fiscal_year": 2024,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "MLCF",
+   "fiscal_year": 2025,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "MLCF",
+   "fiscal_year": 2025,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "MLCF",
+   "fiscal_year": 2025,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "MLCF",
+   "fiscal_year": 2025,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "MLCF",
+   "fiscal_year": 2025,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "MLCF",
+   "fiscal_year": 2026,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "MLCF",
+   "fiscal_year": 2026,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "MLCF",
+   "fiscal_year": 2026,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "MLCF",
+   "fiscal_year": 2026,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "MLCF",
+   "fiscal_year": 2026,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "PIOC",
+   "fiscal_year": 2024,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "PIOC",
+   "fiscal_year": 2024,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "PIOC",
+   "fiscal_year": 2024,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "PIOC",
+   "fiscal_year": 2024,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "PIOC",
+   "fiscal_year": 2024,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "PIOC",
+   "fiscal_year": 2025,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "PIOC",
+   "fiscal_year": 2025,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "PIOC",
+   "fiscal_year": 2025,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "PIOC",
+   "fiscal_year": 2025,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "PIOC",
+   "fiscal_year": 2025,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "PIOC",
+   "fiscal_year": 2026,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "PIOC",
+   "fiscal_year": 2026,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "PIOC",
+   "fiscal_year": 2026,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "PIOC",
+   "fiscal_year": 2026,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "PIOC",
+   "fiscal_year": 2026,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "POWER",
+   "fiscal_year": 2024,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "POWER",
+   "fiscal_year": 2024,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "POWER",
+   "fiscal_year": 2024,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "POWER",
+   "fiscal_year": 2024,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "POWER",
+   "fiscal_year": 2024,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "POWER",
+   "fiscal_year": 2025,
+   "metric": "revenue",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "POWER",
+   "fiscal_year": 2025,
+   "metric": "profit_after_tax",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "POWER",
+   "fiscal_year": 2025,
+   "metric": "total_debt",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "POWER",
+   "fiscal_year": 2025,
+   "metric": "total_assets",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "POWER",
+   "fiscal_year": 2025,
+   "metric": "cash",
+   "status": "not_found",
+   "value_pkr": null,
+   "citations": [],
+   "reason": "report not available"
+  },
+  {
+   "ticker": "POWER",
+   "fiscal_year": 2026,
+   "metric": "revenue",
+   "status": "validated",
+   "value_pkr": "33978969000",
+   "citations": [
+    {
+     "doc": "POWER-2026",
+     "page": 168,
+     "bbox": [
+      403.71,
+      116.5,
+      450.74,
+      125.75
+     ],
+     "label": "Revenue from contracts with customers",
+     "printed": "33,978,969",
+     "unit_scale": 1000,
+     "component": "revenue",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "POWER",
+   "fiscal_year": 2026,
+   "metric": "profit_after_tax",
+   "status": "validated",
+   "value_pkr": "3784470000",
+   "citations": [
+    {
+     "doc": "POWER-2026",
+     "page": 168,
+     "bbox": [
+      409.01,
+      346.14,
+      450.73,
+      355.39
+     ],
+     "label": "Profit after taxation",
+     "printed": "3,784,470",
+     "unit_scale": 1000,
+     "component": "profit_after_tax",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "POWER",
+   "fiscal_year": 2026,
+   "metric": "total_debt",
+   "status": "validated",
+   "value_pkr": "16445325000",
+   "citations": [
+    {
+     "doc": "POWER-2026",
+     "page": 167,
+     "bbox": [
+      410.17,
+      606.91,
+      450.76,
+      615.91
+     ],
+     "label": "Current portion of long-term financing",
+     "printed": "3,623,193",
+     "unit_scale": 1000,
+     "component": "debt.current_portion_ltf",
+     "status": "validated"
+    },
+    {
+     "doc": "POWER-2026",
+     "page": 167,
+     "bbox": [
+      422.72,
+      439.9,
+      450.76,
+      448.9
+     ],
+     "label": "Long-term lease liability",
+     "printed": "89,873",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "POWER-2026",
+     "page": 167,
+     "bbox": [
+      422.72,
+      592.41,
+      450.76,
+      601.41
+     ],
+     "label": "Current portion of long-term lease liability",
+     "printed": "31,654",
+     "unit_scale": 1000,
+     "component": "debt.lease_liabilities",
+     "status": "validated"
+    },
+    {
+     "doc": "POWER-2026",
+     "page": 167,
+     "bbox": [
+      410.17,
+      410.9,
+      450.76,
+      419.9
+     ],
+     "label": "Long-term financing - secured",
+     "printed": "8,027,725",
+     "unit_scale": 1000,
+     "component": "debt.long_term_financing",
+     "status": "validated"
+    },
+    {
+     "doc": "POWER-2026",
+     "page": 167,
+     "bbox": [
+      410.17,
+      577.91,
+      450.76,
+      586.91
+     ],
+     "label": "Short-term financing - secured",
+     "printed": "4,672,880",
+     "unit_scale": 1000,
+     "component": "debt.short_term_borrowings",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "POWER",
+   "fiscal_year": 2026,
+   "metric": "total_assets",
+   "status": "validated",
+   "value_pkr": "47400245000",
+   "citations": [
+    {
+     "doc": "POWER-2026",
+     "page": 166,
+     "bbox": [
+      405.01,
+      514.92,
+      450.77,
+      523.92
+     ],
+     "label": "TOTAL ASSETS",
+     "printed": "47,400,245",
+     "unit_scale": 1000,
+     "component": "total_assets",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  },
+  {
+   "ticker": "POWER",
+   "fiscal_year": 2026,
+   "metric": "cash",
+   "status": "validated",
+   "value_pkr": "798626000",
+   "citations": [
+    {
+     "doc": "POWER-2026",
+     "page": 166,
+     "bbox": [
+      417.55,
+      472.42,
+      450.76,
+      481.42
+     ],
+     "label": "Cash and bank balances",
+     "printed": "798,626",
+     "unit_scale": 1000,
+     "component": "cash",
+     "status": "validated"
+    }
+   ],
+   "restatement_pending": false,
+   "restated": null
+  }
+ ]
+}
