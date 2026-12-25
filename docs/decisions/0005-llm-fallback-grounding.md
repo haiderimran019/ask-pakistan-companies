@@ -1,6 +1,6 @@
 # ADR-0005: LLM fallback picks rows; it never supplies numbers
 
-**Status:** Accepted (Milestone 2)
+**Status:** Superseded by [ADR-0006](0006-static-snapshot-only.md) (accepted Milestone 2)
 
 ## Context
 Rules handle the common statement layouts, but labels vary ("Turnover from cement", an unlabelled grand total). An LLM can recognize such rows, but it can also invent or mistype a number. And the statement text comes from a PDF, so it may contain text written to steer a model.

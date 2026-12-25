@@ -1,6 +1,6 @@
 # ADR-0001: Stack, versions and the role of the LLM
 
-**Status:** Accepted (2026-12-23)
+**Status:** Superseded by [ADR-0006](0006-static-snapshot-only.md) (accepted 2026-12-23)
 
 ## Context
 The project must look and behave like a production data pipeline, run on a 16 GB laptop, and never present a number that is not traceable to a PDF page.

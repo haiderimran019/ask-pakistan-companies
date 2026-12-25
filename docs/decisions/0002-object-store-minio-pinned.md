@@ -1,6 +1,6 @@
 # ADR-0002: Object store — MinIO pinned after upstream EOL
 
-**Status:** Accepted (2026-12-23)
+**Status:** Superseded by [ADR-0006](0006-static-snapshot-only.md) (accepted 2026-12-23)
 
 ## Context
 The stack calls for MinIO (S3-compatible) to hold original PDFs and parsed output. The MinIO community edition went into maintenance mode in late 2025: no more official binaries or container images, and the upstream repository was archived in February 2026. It no longer receives upstream security fixes.

@@ -26,4 +26,4 @@ A manifest URL must be on one of these, or validation fails:
 
 ## Identity check
 
-Search-derived links can point to the wrong filing. Before a downloaded PDF is registered, its first pages must mention one of the company's names (`aliases` in `companies.csv`) and the fiscal year. Failures are quarantined with reason `identity_mismatch`, and nothing is registered.
+Search-derived links can point to the wrong filing. Before `apc fetch` records a downloaded PDF, its first pages must mention one of the company's names (`aliases` in `companies.csv`) and the fiscal year end, and no later year end. If the check fails, the reason is printed and nothing is recorded or cached. A scanned report whose first pages have no text can be recorded by hand with `apc add-file --skip-identity-check`.

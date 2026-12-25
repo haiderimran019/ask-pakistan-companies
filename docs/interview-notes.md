@@ -2,6 +2,8 @@
 
 Plain-language explanations of the key decisions, written so I can explain this project in an interview. New notes are added after each milestone.
 
+Each section describes the project as it was at that milestone. Milestone 8 removed the database, Airflow, dbt, the LLM, OCR and the question-answering API ([ADR-0006](decisions/0006-static-snapshot-only.md)), so earlier answers about those parts are history.
+
 ## Milestone 0: plan, scaffold, CI
 
 **Why not let an LLM answer the financial questions directly?**
@@ -61,13 +63,25 @@ The gold values are labelled by a human, and showing predictions first would bia
 ## Milestone 7: a static dashboard on Vercel
 
 **Why a static dashboard instead of deploying the question-answering app?**
-The answers need Postgres, pgvector and an LLM. Hosting those costs money every month and needs secrets. Most visitors want the comparison table anyway. So the public site ships only what can't go wrong: validated facts, baked into a JSON file at build time, with no server or database. The question-answering flow still runs locally.
+The answers need Postgres, pgvector and an LLM. Hosting those costs money every month and needs secrets. Most visitors want the comparison table anyway. So the public site ships only what can't go wrong: validated facts, baked into a JSON file at build time, with no server or database. (The question-answering flow stayed local until Milestone 8 removed it.)
 
 **How is the snapshot built without the database?**
-`apc snapshot` calls the pipeline's own functions (parse, statement detection, rules, validation checks) on each PDF. Then it groups the facts the way the dbt model does: the current-year column of each year's own report; total debt only when all four components are printed; a restatement only when the next year's comparative is fully validated. Each download is checked against the SHA-256 recorded at ingestion, so a changed file is refused rather than silently used.
+`apc snapshot` calls the pipeline's own functions (parse, statement detection, rules, validation checks) on each PDF. Then it groups the facts the way the dbt model did: the current-year column of each year's own report; total debt only when all four components are printed; a restatement only when the next year's comparative is fully validated. Each download is checked against the SHA-256 recorded at ingestion, so a changed file is refused rather than silently used.
 
 **Why are some cells empty?**
 A value is shown only when every check passed. A line that needs review, failed a check or wasn't found is shown empty with its reason, and still links to where to look. An empty cell is honest; a guessed number isn't.
 
 **Why link to the company's PDF instead of showing the page?**
 The reports aren't redistributed. Each citation opens the original file at `#page=N` and shows the exact printed text and label, so anyone can check the figure in the source.
+
+## Milestone 8: cutting to what ships
+
+**Why delete the database, Airflow, dbt and the question-answering API?**
+Nothing deployed used them. The live site is built from `apc snapshot`, which runs the same parse, rules and checks straight on the PDFs. Keeping the rest meant Docker services, migrations, secrets and a second code path that could disagree with the first. See ADR-0006.
+
+**How do you know the cut didn't change the data?**
+The snapshot was rebuilt with the trimmed code and compared with the committed one: identical apart from the build time and commit. Pages were also re-parsed from the PDFs and compared with the cached parse.
+
+**How does a new report get in now?**
+`apc fetch` downloads pending manifest rows politely and keeps a file only if it came from the company's official host and its first pages name the company and the year end. Then it records the SHA-256 in the manifest. A refused download is marked blocked for a human to supply with `apc add-file`.
+
