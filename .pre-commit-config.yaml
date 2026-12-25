@@ -20,8 +20,8 @@ repos:
         language: system
         exclude: ^(uv\.lock|.*pnpm-lock\.yaml)$
       - id: pytest-unit
-        name: pytest (unit, no Docker)
-        entry: uv run pytest -q -m "not integration"
+        name: pytest
+        entry: uv run pytest -q
         language: system
         pass_filenames: false
         always_run: true

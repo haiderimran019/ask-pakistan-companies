@@ -59,7 +59,6 @@ class Cell:
 @dataclass(frozen=True)
 class Column:
     key: str  # "current" or "prior"
-    year: int
     x0: float
     x1: float
     restated: bool = False
@@ -96,13 +95,6 @@ class Row:
     note: str | None
     section: str | None
     cells: dict[str, Cell]
-    label_bbox: BBox | None
-    top: float
-
-    @property
-    def text(self) -> str:
-        cells = " | ".join(f"{k}={c.raw}" for k, c in self.cells.items())
-        return f"{self.label} [{self.note or ''}] {cells}"
 
 
 @dataclass
@@ -110,7 +102,6 @@ class PageRows:
     page_no: int
     panels: list[Panel]
     rows: list[Row] = field(default_factory=list)
-    header_top: float | None = None
 
 
 def group_lines(words: list[Word], tolerance: float = LINE_TOLERANCE) -> list[list[Word]]:
@@ -125,15 +116,6 @@ def group_lines(words: list[Word], tolerance: float = LINE_TOLERANCE) -> list[li
             lines.append([w])
             centres.append(c)
     return [sorted(ln, key=lambda w: w.x0) for ln in lines]
-
-
-def _bbox(words: list[Word]) -> BBox:
-    return (
-        min(w.x0 for w in words),
-        min(w.top for w in words),
-        max(w.x1 for w in words),
-        max(w.bottom for w in words),
-    )
 
 
 def detect_panels(
@@ -169,8 +151,8 @@ def detect_panels(
                 Panel(
                     x_start,
                     x_end,
-                    Column("current", fiscal_year, a.x0, a.x1),
-                    Column("prior", fiscal_year - 1, b.x0, b.x1, restated),
+                    Column("current", a.x0, a.x1),
+                    Column("prior", b.x0, b.x1, restated),
                 )
             )
         return panels, (ln[0].top if ln else None)
@@ -215,11 +197,11 @@ def parse_page_rows(
     lines = group_lines(page.words)
     found, header_top = detect_panels(lines, fiscal_year, page.width)
     panels = found or panels or []
-    result = PageRows(page.page_no, panels, header_top=header_top)
+    result = PageRows(page.page_no, panels)
     if not panels:
         return result
     sections: dict[int, str | None] = {}
-    pending: dict[int, tuple[str, BBox]] = {}
+    pending: dict[int, str] = {}  # label lines waiting for the row they belong to
     for line_no, ln in enumerate(lines):
         if header_top is not None and ln[0].top <= header_top + 1:
             continue
@@ -267,12 +249,11 @@ def parse_page_rows(
                     pending.pop(pi, None)
                 else:
                     prev = pending.get(pi)
-                    text = f"{prev[0]} {label}" if prev else label
-                    pending[pi] = (text, _bbox([*label_words]) if not prev else prev[1])
+                    pending[pi] = f"{prev} {label}" if prev else label
                 continue
             prev = pending.pop(pi, None)
             if prev and (not label or label[:1].islower()):
-                label = f"{prev[0]} {label}".strip()
+                label = f"{prev} {label}".strip()
             result.rows.append(
                 Row(
                     page.page_no,
@@ -282,8 +263,6 @@ def parse_page_rows(
                     " ".join(w.text for w in note_words) or None,
                     sections.get(pi),
                     cells,
-                    _bbox(label_words) if label_words else None,
-                    ln[0].top,
                 )
             )
     return result

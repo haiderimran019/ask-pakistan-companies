@@ -57,10 +57,8 @@ class TooLargeError(ValueError):
 
 @dataclass(frozen=True)
 class Downloaded:
-    url: str
-    final_url: str
+    final_url: str  # after redirects: checked against the company's official hosts
     content: bytes
-    content_type: str
 
 
 class HostRateLimiter:
@@ -208,12 +206,7 @@ class PoliteClient:
                 raise NotAPdfError(
                     f"{url} did not return a PDF (content-type {r.headers.get('content-type')!r})"
                 )
-            return Downloaded(
-                url=url,
-                final_url=str(r.url),
-                content=content,
-                content_type=r.headers.get("content-type", "application/pdf"),
-            )
+            return Downloaded(final_url=str(r.url), content=content)
 
 
 def _parse_retry_after(headers: httpx.Headers) -> float | None:

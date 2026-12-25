@@ -1,4 +1,4 @@
-"""The dashboard snapshot: hash-checked downloads, and facts grouped as dbt groups them."""
+"""The dashboard snapshot: hash-checked downloads, and how candidates become facts."""
 
 import hashlib
 from datetime import date, datetime
@@ -37,13 +37,10 @@ def row(fy: int, sha: str | None = SHA) -> ManifestRow:
 
 
 def cand(metric, value, fy, role="current", page=40, line=1, notes=None, restated=False):
-    st = PL if metric in ("revenue", "profit_after_tax") else BS
     return Candidate(
         metric_code=metric,
         column_role=role,
         fiscal_year=fy,
-        period_end=date(fy, 6, 30),
-        statement_type=st,
         raw_label=metric,
         raw_text=f"{value:,}",
         value_as_printed=Decimal(value),
@@ -51,7 +48,6 @@ def cand(metric, value, fy, role="current", page=40, line=1, notes=None, restate
         page_no=page,
         bbox=(10.0, 20.0, 60.0, 30.0),
         method="rule:test",
-        confidence=0.95,
         restated=restated,
         notes=notes or [],
         line_no=line,
@@ -130,7 +126,10 @@ def test_a_flagged_line_is_shown_without_its_value():
 
 
 def test_missing_reports_and_statements_get_a_reason():
-    no_pl = report(2026, [c for c in balanced(2026) if c.statement_type is BS])
+    no_pl = report(
+        2026,
+        [c for c in balanced(2026) if c.metric_code not in ("revenue", "profit_after_tax")],
+    )
     del no_pl.statements["profit_or_loss"]
     absent = Report(row(2025, sha=None), COMPANY, status="not_available")
     facts = facts_of([absent, no_pl])

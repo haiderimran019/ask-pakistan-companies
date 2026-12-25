@@ -64,7 +64,6 @@ class StatementPage:
     statement_type: StatementType
     basis: Basis
     unit_scale: int | None
-    heading: str
     confidence: float
     x_range: tuple[float, float] | None = None  # set when the page holds two statements
 
@@ -76,7 +75,6 @@ class StatementSection:
     page_start: int
     page_end: int
     unit_scale: int | None
-    heading: str
     confidence: float
     x_range: tuple[float, float] | None = None  # only the words with x0 in [start, end)
 
@@ -200,7 +198,6 @@ def classify_page(page: ParsedPage, fiscal_year: int) -> StatementPage | None:
         stype,
         _basis(heading),
         detect_unit_scale(header_text(page, fiscal_year)),
-        heading.strip(),
         round(confidence, 2),
     )
 
@@ -258,7 +255,6 @@ def find_statements(pages: list[ParsedPage], fiscal_year: int) -> list[Statement
                 last.page_start,
                 sp.page_no,
                 last.unit_scale or sp.unit_scale,
-                last.heading,
                 min(last.confidence, sp.confidence),
                 last.x_range,
             )
@@ -270,7 +266,6 @@ def find_statements(pages: list[ParsedPage], fiscal_year: int) -> list[Statement
                     sp.page_no,
                     sp.page_no,
                     sp.unit_scale,
-                    sp.heading,
                     sp.confidence,
                     sp.x_range,
                 )
@@ -306,7 +301,6 @@ def find_statements(pages: list[ParsedPage], fiscal_year: int) -> list[Statement
                 s.page_start,
                 end,
                 unit,
-                s.heading,
                 s.confidence,
                 s.x_range,
             )

@@ -1,4 +1,4 @@
-"""Check that a downloaded PDF is the report we think it is, before registering it.
+"""Check that a downloaded PDF is the report we think it is, before recording it.
 
 Search-derived links can point at the wrong filing (another company, another year, a
 quarterly report). The first pages of an annual report name the company and the year end,
@@ -10,25 +10,20 @@ so we require both:
   2026"), and no *later* year end does. A FY2026 report also mentions June 30, 2025 as its
   comparative, so "mentions 2025" alone would wrongly accept it as the FY2025 report.
 
-If the first pages carry almost no text (a scanned report), the result is UNVERIFIABLE: OCR
-happens later, in the parse stage, so ingest quarantines it for a human to confirm.
+If the first pages carry almost no text (a scanned report), the result is UNVERIFIABLE: a
+human confirms it and records it with `apc add-file --skip-identity-check`.
 """
 
 from __future__ import annotations
 
 import calendar
 import re
-from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 
 import pypdfium2 as pdfium
 
 from apc.manifest import Company
-
-CoverOcr = Callable[[bytes, int], str]
-"""(pdf_bytes, page_index) -> OCR text of that page."""
-OCR_COVER_PAGES = 4
 
 MIN_TEXT_CHARS = 300
 
@@ -43,21 +38,19 @@ class IdentityStatus(StrEnum):
 class IdentityResult:
     status: IdentityStatus
     detail: str
-    page_count: int
 
 
-def first_pages_text(data: bytes, max_pages: int = 12) -> tuple[str, int]:
+def first_pages_text(data: bytes, max_pages: int = 12) -> str:
     pdf = pdfium.PdfDocument(data)
     try:
-        n = len(pdf)
         parts = []
-        for i in range(min(n, max_pages)):
+        for i in range(min(len(pdf), max_pages)):
             page = pdf[i]
             textpage = page.get_textpage()
             parts.append(textpage.get_text_range())
             textpage.close()
             page.close()
-        return "\n".join(parts), n
+        return "\n".join(parts)
     finally:
         pdf.close()
 
@@ -112,13 +105,6 @@ def check_text(text: str, company: Company, fiscal_year: int) -> tuple[IdentityS
     return IdentityStatus.VERIFIED, f"name and FY{fiscal_year} year end found"
 
 
-def check_identity(
-    data: bytes, company: Company, fiscal_year: int, *, cover_ocr: CoverOcr | None = None
-) -> IdentityResult:
-    text, n = first_pages_text(data)
-    status, detail = check_text(text, company, fiscal_year)
-    if status == IdentityStatus.UNVERIFIABLE and cover_ocr is not None:
-        ocr_text = "\n".join(cover_ocr(data, i) for i in range(min(n, OCR_COVER_PAGES)))
-        status, detail = check_text(ocr_text, company, fiscal_year)
-        detail = f"{detail} (via OCR of first {min(n, OCR_COVER_PAGES)} pages)"
-    return IdentityResult(status, detail, n)
+def check_identity(data: bytes, company: Company, fiscal_year: int) -> IdentityResult:
+    status, detail = check_text(first_pages_text(data), company, fiscal_year)
+    return IdentityResult(status, detail)

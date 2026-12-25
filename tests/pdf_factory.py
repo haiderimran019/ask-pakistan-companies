@@ -43,7 +43,7 @@ def make_pdf(pages: list[list[str]]) -> bytes:
 FILLER = ["Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod."] * 6
 
 
-def annual_report_pdf(company_name: str, fiscal_year: int, *, extra: str = "") -> bytes:
+def annual_report_pdf(company_name: str, fiscal_year: int) -> bytes:
     """A two-page stand-in for an annual report that passes the identity check."""
     return make_pdf(
         [
@@ -51,7 +51,6 @@ def annual_report_pdf(company_name: str, fiscal_year: int, *, extra: str = "") -
             [
                 f"Financial statements for the year ended June 30, {fiscal_year}",
                 f"Comparative figures as at June 30, {fiscal_year - 1}",
-                extra,
                 *FILLER,
             ],
         ]

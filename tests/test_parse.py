@@ -1,6 +1,6 @@
 import pytest
 
-from apc.parse.pdf import ParsedPage, TextSource, Word, needs_ocr, parse_pdf, words_to_text
+from apc.parse.pdf import ParsedPage, Word, parse_pdf, unusable_reason, words_to_text
 from tests.pdf_factory import make_pdf
 
 
@@ -12,7 +12,6 @@ def test_words_have_top_left_boxes_in_pdf_points():
     # make_pdf starts text at y=800 from the bottom => about 42pt from the top.
     assert 25 < revenue.top < 45 and revenue.x0 == pytest.approx(50, abs=1)
     assert revenue.x0 < revenue.x1 and revenue.top < revenue.bottom
-    assert page.source == TextSource.NATIVE
     assert page.text.splitlines() == [
         "Revenue 1,234",
         "Cost of sales (567)",
@@ -20,47 +19,24 @@ def test_words_have_top_left_boxes_in_pdf_points():
     ]
 
 
-def test_blank_page_needs_ocr_and_is_marked_none_without_engine():
+def test_blank_page_keeps_no_words():
     [page] = parse_pdf(make_pdf([[]]))
-    assert page.source == TextSource.NONE
-    assert "native characters" in page.ocr_reason
+    assert page.words == []
+    assert "native characters" in unusable_reason([])
 
 
-def test_ocr_engine_used_only_for_pages_that_need_it():
-    calls = []
-
-    def fake_ocr(data, index, w, h):
-        calls.append(index)
-        return [Word("Scanned", 10, 10, 50, 20, conf=91.0)], 91.0
-
-    text_page = ["Statement of Financial Position as at June 30, 2026 with plenty of text"]
-    pages = parse_pdf(make_pdf([text_page, []]), ocr=fake_ocr)
-    assert calls == [1]  # only the blank second page (0-based index 1)
-    assert [p.source for p in pages] == [TextSource.NATIVE, TextSource.OCR]
-    assert pages[1].ocr_confidence == 91.0
+def test_pages_are_numbered_from_one():
+    pages = parse_pdf(make_pdf([["page one " * 10], ["page two " * 10]]))
+    assert [p.page_no for p in pages] == [1, 2]
 
 
-def test_ocr_failure_is_recorded_not_raised():
-    def broken(*a):
-        raise RuntimeError("tesseract crashed")
-
-    [page] = parse_pdf(make_pdf([[]]), ocr=broken)
-    assert page.source == TextSource.NONE
-    assert "OCR failed" in page.ocr_reason
-
-
-def test_page_filter_parses_only_requested_pages():
-    pages = parse_pdf(
-        make_pdf([["page one " * 10], ["page two " * 10], ["page three " * 10]]), pages={2}
-    )
-    assert [p.page_no for p in pages] == [2]
-
-
-def test_garbled_text_layer_needs_ocr():
+def test_garbled_text_layer_is_unusable():
     words = [Word("(cid:12)(cid:7)(cid:44)", 0, 0, 1, 1)] * 20
-    assert "garbled" in needs_ocr(words)
+    assert "garbled" in unusable_reason(words)
     assert (
-        needs_ocr([Word("Statement of profit or loss for the year ended 30 June", 0, 0, 1, 1)])
+        unusable_reason(
+            [Word("Statement of profit or loss for the year ended 30 June", 0, 0, 1, 1)]
+        )
         is None
     )
 
@@ -75,5 +51,18 @@ def test_words_to_text_groups_lines_by_position():
 
 
 def test_parsed_page_round_trips_through_dict():
-    page = ParsedPage(3, 595, 842, [Word("a", 1, 2, 3, 4)], TextSource.OCR, "scan", 88.0)
+    page = ParsedPage(3, 595, 842, [Word("a", 1, 2, 3, 4)])
     assert ParsedPage.from_dict(page.to_dict()) == page
+
+
+def test_pages_cached_with_ocr_fields_still_load():
+    old = {
+        "page_no": 3,
+        "width": 595,
+        "height": 842,
+        "words": [{"text": "a", "x0": 1, "top": 2, "x1": 3, "bottom": 4, "conf": None}],
+        "source": "native",
+        "ocr_reason": None,
+        "ocr_confidence": None,
+    }
+    assert ParsedPage.from_dict(old) == ParsedPage(3, 595, 842, [Word("a", 1, 2, 3, 4)])

@@ -1,10 +1,10 @@
 """Validation checks on extracted fact candidates. Pure functions: facts in, results out.
 
-Severity decides what happens to a candidate (applied in `apc.validate.service`):
+Severity decides what happens to a candidate (applied in `apc.snapshot.validate`):
 
-- error   -> the candidate is quarantined with the check's reason; it never reaches answers
-- warning -> the candidate needs human review; it is kept but flagged
-- info    -> recorded for audit only
+- error   -> quarantined: never shown
+- warning -> needs_review: the fact stays empty, with its citations
+- info    -> no effect (a labelled restatement, or a passed check)
 
 Checks (per document unless noted):
 
@@ -23,8 +23,7 @@ Checks (per document unless noted):
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import dataclass, field
-from datetime import date
+from dataclasses import dataclass
 from decimal import Decimal
 
 VALIDATOR_VERSION = "validate-v1"
@@ -57,14 +56,11 @@ class Fact:
     metric_code: str
     fiscal_year: int  # the year of this column's period
     report_year: int  # the fiscal year of the report it came from
-    period_end: date
     column_role: str
     basis: str
     normalized_value: Decimal
-    raw_text: str
     restated_flag: bool
     extraction_method: str
-    status: str
     sign_rule: str
 
 
@@ -74,42 +70,29 @@ class CheckResult:
     check_name: str
     passed: bool
     severity: str  # info | warning | error
-    detail: dict = field(default_factory=dict)
 
 
-def _ok(f: Fact, check: str, **detail) -> CheckResult:
-    return CheckResult(f.candidate_id, check, True, "info", detail)
+def _ok(f: Fact, check: str) -> CheckResult:
+    return CheckResult(f.candidate_id, check, True, "info")
 
 
-def _fail(f: Fact, check: str, severity: str, **detail) -> CheckResult:
-    return CheckResult(f.candidate_id, check, False, severity, detail)
-
-
-def _s(v: Decimal) -> str:
-    return format(v, "f")
+def _fail(f: Fact, check: str, severity: str) -> CheckResult:
+    return CheckResult(f.candidate_id, check, False, severity)
 
 
 def check_unit_magnitude(f: Fact) -> CheckResult:
-    if f.extraction_method == "absent_line":
-        return _ok(f, "unit_magnitude", note="absent line, zero by definition")
+    if f.extraction_method == "absent_line":  # zero by definition
+        return _ok(f, "unit_magnitude")
     lo, hi = MAGNITUDE.get(f.metric_code, (Decimal(0), DEBT_MAX))
     if lo <= f.normalized_value <= hi:
         return _ok(f, "unit_magnitude")
-    return _fail(
-        f,
-        "unit_magnitude",
-        "error",
-        value=_s(f.normalized_value),
-        low=_s(lo),
-        high=_s(hi),
-        hint="value outside the plausible range: check the unit header",
-    )
+    return _fail(f, "unit_magnitude", "error")  # outside the plausible range: wrong unit
 
 
 def check_sign(f: Fact) -> CheckResult:
     v = f.normalized_value
     if (f.sign_rule == "positive" and v <= 0) or (f.sign_rule == "non_negative" and v < 0):
-        return _fail(f, "sign", "error", rule=f.sign_rule, value=_s(v))
+        return _fail(f, "sign", "error")
     return _ok(f, "sign")
 
 
@@ -131,8 +114,7 @@ def check_document(facts: list[Fact]) -> list[CheckResult]:
 
     for (metric, _role), group in groups.items():
         if metric in SINGLE_VALUED and len({g.normalized_value for g in group}) > 1:
-            values = sorted(_s(g.normalized_value) for g in group)
-            results += [_fail(g, "duplicate", "error", values=values) for g in group]
+            results += [_fail(g, "duplicate", "error") for g in group]
 
     for role in ("current", "prior"):
         ta = groups.get(("total_assets", role), [])
@@ -140,42 +122,18 @@ def check_document(facts: list[Fact]) -> list[CheckResult]:
         if len(ta) == 1 and len(el) == 1:
             a, b = ta[0].normalized_value, el[0].normalized_value
             diff = abs(a - b) / a if a else Decimal(1)
-            if diff <= BALANCE_TOLERANCE:
-                results.append(_ok(ta[0], "balance_identity", diff=_s(diff)))
-            else:
-                results.append(
-                    _fail(
-                        ta[0],
-                        "balance_identity",
-                        "error",
-                        total_assets=_s(a),
-                        equity_and_liabilities=_s(b),
-                        diff=_s(diff),
-                    )
-                )
-        elif len(ta) == 1:
+            ok = diff <= BALANCE_TOLERANCE
             results.append(
-                _fail(
-                    ta[0],
-                    "balance_identity",
-                    "warning",
-                    hint="no total of equity and liabilities found to check against",
-                )
+                _ok(ta[0], "balance_identity") if ok else _fail(ta[0], "balance_identity", "error")
             )
+        elif len(ta) == 1:  # no total of equity and liabilities found to check against
+            results.append(_fail(ta[0], "balance_identity", "warning"))
         cash = groups.get(("cash", role), [])
         if len(ta) == 1 and len(cash) == 1:
             if cash[0].normalized_value <= ta[0].normalized_value:
                 results.append(_ok(cash[0], "cash_within_assets"))
             else:
-                results.append(
-                    _fail(
-                        cash[0],
-                        "cash_within_assets",
-                        "error",
-                        cash=_s(cash[0].normalized_value),
-                        total_assets=_s(ta[0].normalized_value),
-                    )
-                )
+                results.append(_fail(cash[0], "cash_within_assets", "error"))
 
     for metric in ("revenue", "total_assets", "cash"):
         cur = groups.get((metric, "current"), [])
@@ -184,13 +142,12 @@ def check_document(facts: list[Fact]) -> list[CheckResult]:
             continue
         c, p = cur[0].normalized_value, prior[0].normalized_value
         change = abs(c - p) / abs(p)
-        detail = {"current": _s(c), "prior": _s(p), "change": _s(round(change, 4))}
         if metric in YOY_ERROR and change > YOY_ERROR[metric]:
-            results.append(_fail(cur[0], "yoy_change", "error", **detail))
+            results.append(_fail(cur[0], "yoy_change", "error"))
         elif change > YOY_WARN[metric]:
-            results.append(_fail(cur[0], "yoy_change", "warning", **detail))
+            results.append(_fail(cur[0], "yoy_change", "warning"))
         else:
-            results.append(_ok(cur[0], "yoy_change", **detail))
+            results.append(_ok(cur[0], "yoy_change"))
     return results
 
 
@@ -199,7 +156,8 @@ def check_comparatives(facts: list[Fact]) -> list[CheckResult]:
     canonical value) with the comparative for year N printed in the year N+1 report.
 
     Results attach to the comparative (prior-column) candidate, never to the canonical one:
-    a restatement is disclosed, not treated as an error in the original.
+    a restatement is disclosed, not treated as an error in the original. A labelled
+    restatement is info; a change without a 'restated' label is a warning.
     """
     results: list[CheckResult] = []
     groups = _by(facts, "company_id", "metric_code", "basis", "fiscal_year")
@@ -212,30 +170,34 @@ def check_comparatives(facts: list[Fact]) -> list[CheckResult]:
         restated = any(f.restated_flag for f in later)
         for f in later:
             if a == b:
-                results.append(_ok(f, "comparative", own_report=_s(a)))
-            elif restated:
-                results.append(
-                    CheckResult(
-                        f.candidate_id,
-                        "comparative",
-                        False,
-                        "info",
-                        {
-                            "own_report": _s(a),
-                            "comparative": _s(b),
-                            "note": "restated in the later report",
-                        },
-                    )
-                )
+                results.append(_ok(f, "comparative"))
             else:
-                results.append(
-                    _fail(
-                        f,
-                        "comparative",
-                        "warning",
-                        own_report=_s(a),
-                        comparative=_s(b),
-                        note="differs without a 'restated' label",
-                    )
-                )
+                results.append(_fail(f, "comparative", "info" if restated else "warning"))
     return results
+
+
+def run_checks(rows: list[dict]) -> list[CheckResult]:
+    """Every check over candidate rows (dicts with Fact's fields): per document, then across
+    reports for comparatives."""
+    facts = [
+        Fact(
+            r["candidate_id"],
+            r["document_id"],
+            r["company_id"],
+            r["metric_code"],
+            r["fiscal_year"],
+            r["report_year"],
+            r["column_role"],
+            r["basis"],
+            Decimal(r["normalized_value"]),
+            r["restated_flag"],
+            r["extraction_method"],
+            r["sign_rule"],
+        )
+        for r in rows
+    ]
+    by_doc: dict[str, list[Fact]] = defaultdict(list)
+    for f in facts:
+        by_doc[f.document_id].append(f)
+    results = [r for doc_facts in by_doc.values() for r in check_document(doc_facts)]
+    return results + check_comparatives(facts)

@@ -1,13 +1,11 @@
 # Source documents are never committed (see data rules in README)
 *.pdf
-data/raw/
 data/parsed/
 data/cache/
 
 # Secrets
 .env
 .env.*
-!.env.example
 
 # Python
 .venv/
@@ -18,14 +16,6 @@ __pycache__/
 .coverage
 htmlcov/
 dist/
-
-# dbt
-dbt/target/
-dbt/dbt_packages/
-dbt/logs/
-
-# Airflow
-airflow/logs/
 
 # Node / Next.js
 node_modules/
@@ -39,7 +29,3 @@ apps/web/out/
 .DS_Store
 .idea/
 .vscode/
-dbt/.user.yml
-
-# evaluation: per-run reports stay local; baselines and the held-out log are committed
-eval/results/runs/

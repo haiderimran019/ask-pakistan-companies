@@ -4,5 +4,5 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 uv run ruff check .
 uv run ruff format --check .
-uv run pytest -q -m "not integration"
+uv run pytest -q
 scripts/secret_scan.sh

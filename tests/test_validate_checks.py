@@ -1,4 +1,3 @@
-from datetime import date
 from decimal import Decimal
 
 from apc.validate.checks import EQ_LIAB, Fact, check_comparatives, check_document
@@ -22,14 +21,11 @@ def fact(metric, value, role="current", report_year=2026, restated=False, method
         metric,
         year,
         report_year,
-        date(year, 6, 30),
         role,
         "unconsolidated",
         Decimal(value),
-        str(value),
         restated,
         method,
-        "extracted",
         SIGN.get(metric, "non_negative"),
     )
 

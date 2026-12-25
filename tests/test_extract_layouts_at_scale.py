@@ -17,7 +17,7 @@ from apc.extract.statements import (
     find_statements,
     primary_sections,
 )
-from apc.parse.pdf import TAB_GLYPH, Word, _not_tab_glyph, needs_ocr
+from apc.parse.pdf import TAB_GLYPH, Word, _not_tab_glyph, unusable_reason
 from tests.page_factory import line, page, right
 
 # --- A note column printed inside the number area (CHCC, POWER, BWCL, PIOC) -----------------
@@ -124,7 +124,7 @@ def test_cash_row_keeps_its_figure_and_note():
 
 def test_cash_and_total_assets_found_when_note_column_is_near_figures():
     pr = parse_page_rows(_bestway_like_assets_page(), 2025)
-    res = apply_rules({BS: StatementRows(BS, 1000, [pr])}, 2025, 6)
+    res = apply_rules({BS: StatementRows(BS, 1000, [pr])}, 2025)
     got = {(c.metric_code, c.column_role): c.raw_text for c in res.candidates}
     assert got[("cash", "current")] == "1,187,558"
     assert got[("total_assets", "current")] == "20,000,000"
@@ -134,10 +134,8 @@ def test_cash_and_total_assets_found_when_note_column_is_near_figures():
 # --- Choosing the primary profit or loss statement (KOHC FY2024, PIOC FY2026) ---------------
 
 
-def _section(
-    t: StatementType, start: int, end: int, conf: float, heading: str = ""
-) -> StatementSection:
-    return StatementSection(t, Basis.UNCONSOLIDATED, start, end, 1, heading, conf)
+def _section(t: StatementType, start: int, end: int, conf: float) -> StatementSection:
+    return StatementSection(t, Basis.UNCONSOLIDATED, start, end, 1, conf)
 
 
 PL, BSH, CF = StatementType.PROFIT_OR_LOSS, StatementType.BALANCE_SHEET, StatementType.CASH_FLOW
@@ -146,7 +144,7 @@ PL, BSH, CF = StatementType.PROFIT_OR_LOSS, StatementType.BALANCE_SHEET, Stateme
 def test_profit_or_loss_after_balance_sheet_beats_a_notice_table():
     """KOHC FY2024: an AGM-notice table titled 'Profit and Loss Account' on page 14."""
     sections = [
-        _section(PL, 14, 14, 0.9, "Sr. Requirements Information Profit and Loss Account"),
+        _section(PL, 14, 14, 0.9),  # "Sr. Requirements Information Profit and Loss Account"
         _section(BSH, 58, 59, 1.0),
         _section(PL, 60, 61, 0.9),
         _section(CF, 63, 63, 1.0),
@@ -160,7 +158,7 @@ def test_profit_or_loss_after_balance_sheet_beats_a_notice_table():
 def test_profit_or_loss_after_balance_sheet_beats_a_more_confident_note():
     """PIOC FY2026: the gratuity note quotes 'statement of profit or loss' at confidence 1.0."""
     sections = [
-        _section(CF, 120, 120, 1.0, "STATEMENT OF CASH FLOWS DIRECT METHOD"),
+        _section(CF, 120, 120, 1.0),  # "STATEMENT OF CASH FLOWS DIRECT METHOD"
         _section(BSH, 147, 148, 1.0),
         _section(PL, 149, 150, 0.9),
         _section(CF, 152, 152, 1.0),
@@ -252,7 +250,7 @@ def test_profit_or_loss_row_label_below_the_year_header_is_not_a_title():
 @pytest.mark.parametrize("label", ["Sales-net", "Sales\u2013net", "Sales - net", "Turnover-net"])
 def test_hyphenated_net_sales_labels(label):
     """KOHC FY2024/FY2025 print 'Sales\u2013net' and 'Sales-net' with no spaces."""
-    row = Row(1, 1, 0, label, None, None, {}, None, 0)
+    row = Row(1, 1, 0, label, None, None, {})
     hits = {r.metric for r in RULES if r.matches(row)}
     assert hits == {"revenue"}, (normalise_label(label), hits)
 
@@ -262,7 +260,7 @@ def _subtotal(section: str, current: int, prior: int, line_no: int) -> Row:
         "current": Cell(str(current), Decimal(current), False, None),
         "prior": Cell(str(prior), Decimal(prior), False, None),
     }
-    return Row(1, line_no, 0, "", None, section, cells, None, float(line_no))
+    return Row(1, line_no, 0, "", None, section, cells)
 
 
 def test_grand_total_with_a_nested_group_subtotal():
@@ -285,12 +283,12 @@ def test_tab_glyph_chars_are_filtered_out():
     assert _not_tab_glyph({"object_type": "rect"}) is True
 
 
-def test_tab_glyph_words_would_have_tripped_ocr():
+def test_tab_glyph_words_would_make_a_readable_page_unusable():
     """Why the filter matters: one tab glyph between every token makes a page look garbled."""
     tokens = ["Revenue", "from", "contracts", "28", "1,234,567", "1,111,111"] * 20
     clean = [Word(t, 10.0 * i, 100, 10.0 * i + 8, 109) for i, t in enumerate(tokens)]
     with_tabs = [
         w for t in tokens for w in (Word(t, 0, 100, 8, 109), Word(TAB_GLYPH, 0, 100, 8, 109))
     ]
-    assert needs_ocr(clean) is None
-    assert needs_ocr(with_tabs) is not None
+    assert unusable_reason(clean) is None
+    assert unusable_reason(with_tabs) is not None

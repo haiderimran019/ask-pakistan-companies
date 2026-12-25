@@ -1,4 +1,3 @@
-from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -59,7 +58,7 @@ def by_key(result):
 
 
 def test_headline_metrics_and_scale():
-    r = apply_rules(statements(), 2026, 6)
+    r = apply_rules(statements(), 2026)
     c = by_key(r)
     assert r.missing == []
     rev = c[("revenue", "current")][0]
@@ -69,8 +68,8 @@ def test_headline_metrics_and_scale():
         "rule:revenue.net_first",
     )
     assert rev.normalized_value == Decimal("90000000")
-    assert rev.period_end == date(2026, 6, 30)
-    assert c[("revenue", "prior")][0].period_end == date(2025, 6, 30)
+    assert rev.fiscal_year == 2026
+    assert c[("revenue", "prior")][0].fiscal_year == 2025
     assert c[("profit_after_tax", "current")][0].raw_text == "5,500"
     assert c[("total_assets", "prior")][0].raw_text == "60,887"
     cash = c[("cash", "current")][0]
@@ -78,7 +77,7 @@ def test_headline_metrics_and_scale():
 
 
 def test_debt_components_follow_adr_0004():
-    c = by_key(apply_rules(statements(), 2026, 6))
+    c = by_key(apply_rules(statements(), 2026))
     ltf = c[("debt.long_term_financing", "current")]
     assert [x.raw_label for x in ltf] == ["Long-term financing", "Loan from sponsor"]
     assert c[("debt.current_portion_ltf", "current")][0].raw_text == "2,000"
@@ -96,15 +95,15 @@ def test_debt_components_follow_adr_0004():
 
 
 def test_absent_debt_line_is_zero_with_method_absent_line():
-    c = by_key(apply_rules(statements(), 2026, 6))
+    c = by_key(apply_rules(statements(), 2026))
     lease = c[("debt.lease_liabilities", "current")]
     assert len(lease) == 1 and lease[0].method == "absent_line"
     assert lease[0].value_as_printed == 0 and lease[0].bbox is None
 
 
-def test_missing_headline_goes_to_fallback_not_zero():
+def test_missing_headline_is_reported_missing_not_zero():
     pl = [r for r in PL_ROWS if "sales" not in r[0].lower()]
-    r = apply_rules(statements(pl_rows=pl), 2026, 6)
+    r = apply_rules(statements(pl_rows=pl), 2026)
     assert "revenue" in r.missing
     assert all(c.metric_code != "revenue" for c in r.candidates)
 
@@ -112,7 +111,7 @@ def test_missing_headline_goes_to_fallback_not_zero():
 def test_missing_statement_means_everything_on_it_is_missing():
     s = statements()
     del s[StatementType.BALANCE_SHEET]
-    r = apply_rules(s, 2026, 6)
+    r = apply_rules(s, 2026)
     assert set(r.missing) >= {"total_assets", "cash", "debt.long_term_financing"}
 
 
@@ -145,7 +144,7 @@ def test_label_variants(label, metric):
     section = {"debt.long_term_financing": "non_current_liabilities", "cash": "current_assets"}.get(
         metric, "current_liabilities"
     )
-    row = Row(1, 1, 0, label, None, section, {}, None, 0)
+    row = Row(1, 1, 0, label, None, section, {})
     hits = {r.metric for r in RULES if r.matches(row)}
     assert hits == {metric}, (normalise_label(label), hits)
 
@@ -168,7 +167,7 @@ def test_non_matches(label):
     from apc.extract.rows import Row
 
     for section in ("current_liabilities", "non_current_liabilities", "current_assets"):
-        row = Row(1, 1, 0, label, None, section, {}, None, 0)
+        row = Row(1, 1, 0, label, None, section, {})
         assert not [r.rule_id for r in RULES if r.matches(row)], (label, section)
 
 
@@ -188,7 +187,7 @@ UNLABELLED_TOTALS = [
 
 def test_unlabelled_grand_total_is_total_assets_when_the_sum_checks():
     bs = [r for r in BS_ROWS if r[0] != "TOTAL ASSETS"][7:] + UNLABELLED_TOTALS
-    r = apply_rules(statements(bs_rows=bs), 2026, 6)
+    r = apply_rules(statements(bs_rows=bs), 2026)
     ta = {c.column_role: c for c in r.candidates if c.metric_code == "total_assets"}
     assert ta["current"].raw_text == "66,234" and ta["prior"].raw_text == "59,887"
     assert ta["current"].method == "rule:total_assets.grand_total"
@@ -198,5 +197,5 @@ def test_unlabelled_grand_total_is_total_assets_when_the_sum_checks():
 def test_unlabelled_row_that_does_not_add_up_is_not_total_assets():
     rows = [*UNLABELLED_TOTALS[:-1], ("", "", "66,235", "59,887")]  # off by one
     bs = [r for r in BS_ROWS if r[0] != "TOTAL ASSETS"][7:] + rows
-    r = apply_rules(statements(bs_rows=bs), 2026, 6)
+    r = apply_rules(statements(bs_rows=bs), 2026)
     assert "total_assets" in r.missing

@@ -1,14 +1,12 @@
-"""Build the dashboard's data snapshot from the source PDFs, without a database.
+"""Build the dashboard's data snapshot from the source PDFs.
 
-Runs the pipeline's own stages: a polite download checked against the manifest's SHA-256,
-then parse, statement detection, rules and validation checks. It groups the result the way
-dbt's `fct_financial_fact` does: the current-year column of each year's own report; total
-debt only when all four components are printed; and a restatement only once every line
-behind the next year's comparative is validated.
+Runs every stage: a polite download checked against the manifest's SHA-256, then parse,
+statement detection, rules and validation checks. Each fact is the current-year column of
+that year's own report; total debt counts only when all four components are printed; and a
+restatement shows only once every line behind the next year's comparative is validated.
 
 Only validated values are written. A fact that needs review or failed a check keeps its
-status and citations but has no value, so the dashboard can say why it is empty. No LLM is
-used: the snapshot is what the rules alone can find and validate.
+status and citations but has no value, so the dashboard can say why it is empty.
 """
 
 from __future__ import annotations
@@ -27,21 +25,20 @@ from apc.extract.rules import (
     EXTRACTOR_VERSION,
     Candidate,
     apply_rules,
-    period_end,
     statement_rows,
 )
 from apc.extract.statements import DETECTOR_VERSION, find_statements, primary_sections
+from apc.ingest.service import cache_path
 from apc.manifest import Company, ManifestRow, ManifestStatus
 from apc.parse.pdf import PARSER_VERSION, ParsedPage, parse_pdf
-from apc.validate.checks import VALIDATOR_VERSION
-from apc.validate.service import flagged_at_extraction, run_checks
+from apc.validate.checks import VALIDATOR_VERSION, run_checks
 
 log = logging.getLogger(__name__)
 
 SNAPSHOT_VERSION = 1
 BASIS = "unconsolidated"
 
-# code -> (name, definition, sign rule), as seeded in ops.metric (migrations 0004 and 0006).
+# code -> (name, definition, sign rule)
 METRICS: dict[str, tuple[str, str, str]] = {
     "revenue": (
         "Revenue",
@@ -114,7 +111,7 @@ def load_pdf(row: ManifestRow, fetch: Fetch, cache_dir: Path) -> bytes:
     bytes don't match the manifest's hash (the file changed since it was ingested)."""
     if not row.sha256:
         raise ValueError("the manifest has no SHA-256 for this report")
-    path = cache_dir / f"{row.ticker}-{row.fiscal_year}-{row.sha256[:16]}.pdf"
+    path = cache_path(cache_dir, row.ticker, row.fiscal_year, row.sha256)
     if path.exists():
         data = path.read_bytes()
         if _sha256(data) == row.sha256:
@@ -142,13 +139,13 @@ def extract(report: Report, pages: list[ParsedPage]) -> None:
     primary = primary_sections(find_statements(pages, fy))
     report.pages = len(pages)
     report.statements = {t.value: (s.page_start, s.page_end) for t, s in primary.items()}
-    result = apply_rules(statement_rows(pages, primary, fy), fy, report.company.fy_end_month)
+    result = apply_rules(statement_rows(pages, primary, fy), fy)
     report.candidates, report.missing = result.candidates, result.missing
 
 
 def validate(reports: list[Report]) -> dict[int, str]:
-    """Candidate statuses keyed by id(candidate), decided as `apc validate` decides them
-    (no human review decisions exist outside the database)."""
+    """Candidate statuses keyed by id(candidate): any check error -> quarantined; any
+    warning, or flagged at extraction (notes, absent line) -> needs_review; else validated."""
     rows, by_id = [], {}
     companies = {t: i for i, t in enumerate(sorted({r.row.ticker for r in reports}))}
     for rep in reports:
@@ -161,15 +158,12 @@ def validate(reports: list[Report]) -> dict[int, str]:
                 "metric_code": c.metric_code,
                 "fiscal_year": c.fiscal_year,
                 "report_year": rep.row.fiscal_year,
-                "period_end": c.period_end,
                 "column_role": c.column_role,
                 "basis": BASIS,
                 "normalized_value": c.normalized_value,
-                "raw_text": c.raw_text,
                 "restated_flag": c.restated,
                 "extraction_method": c.method,
                 "status": status,
-                "notes": c.notes,
                 "sign_rule": SIGN_RULES[c.metric_code],
             }
             rows.append(row)
@@ -184,7 +178,7 @@ def validate(reports: list[Report]) -> dict[int, str]:
         sev = failed.get(cid, set())
         if "error" in sev:
             out[cid] = "quarantined"
-        elif sev or flagged_at_extraction(row):
+        elif sev or row["status"] == "needs_review":  # flagged at extraction
             out[cid] = "needs_review"
         else:
             out[cid] = "validated"
@@ -370,7 +364,7 @@ def build(
                 "id": r.doc_id,
                 "ticker": r.row.ticker,
                 "fiscal_year": r.row.fiscal_year,
-                "period_end": period_end(r.row.fiscal_year, r.company.fy_end_month).isoformat(),
+                "period_end": r.row.period_end.isoformat(),  # checked by validate_manifest
                 "label": r.row.source_label,
                 "url": r.row.source_url,
                 "status": r.status,

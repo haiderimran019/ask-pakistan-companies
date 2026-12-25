@@ -12,10 +12,8 @@ row, kept with its page and bounding box.
 
 from __future__ import annotations
 
-import calendar
 import re
 from dataclasses import dataclass, field, replace
-from datetime import date
 from decimal import Decimal
 
 from apc.extract.rows import BBox, PageRows, Row, parse_statement_rows
@@ -155,8 +153,6 @@ class Candidate:
     metric_code: str
     column_role: str  # current | prior
     fiscal_year: int
-    period_end: date
-    statement_type: StatementType
     raw_label: str
     raw_text: str
     value_as_printed: Decimal
@@ -164,9 +160,7 @@ class Candidate:
     page_no: int
     bbox: BBox | None
     method: str
-    confidence: float
     restated: bool = False
-    section: str | None = None
     notes: list[str] = field(default_factory=list)
     line_no: int = 0
 
@@ -194,8 +188,8 @@ class StatementRows:
 def statement_rows(
     pages: list[ParsedPage], primary: dict[StatementType, StatementSection], fiscal_year: int
 ) -> dict[StatementType, StatementRows]:
-    """Rows of each primary statement. A statement with no unit header is skipped: it is
-    quarantined as unit_scale_unknown, and no fact is taken without a unit."""
+    """Rows of each primary statement. A statement with no unit header is skipped, so its
+    metrics are reported missing: no fact is taken without a unit."""
     by_no = {p.page_no: p for p in pages}
     out = {}
     for stype, section in primary.items():
@@ -209,13 +203,7 @@ def statement_rows(
     return out
 
 
-def period_end(year: int, fy_end_month: int) -> date:
-    return date(year, fy_end_month, calendar.monthrange(year, fy_end_month)[1])
-
-
-def _candidates_for_row(
-    row: Row, rule: Rule, st: StatementRows, fy: int, fy_end_month: int, confidence: float
-) -> list[Candidate]:
+def _candidates_for_row(row: Row, rule: Rule, st: StatementRows, fy: int) -> list[Candidate]:
     out = []
     for role, year in (("current", fy), ("prior", fy - 1)):
         cell = row.cells.get(role)
@@ -233,8 +221,6 @@ def _candidates_for_row(
                 metric_code=rule.metric,
                 column_role=role,
                 fiscal_year=year,
-                period_end=period_end(year, fy_end_month),
-                statement_type=st.statement_type,
                 raw_label=row.label,
                 raw_text=cell.raw,
                 value_as_printed=cell.value,
@@ -242,9 +228,7 @@ def _candidates_for_row(
                 page_no=row.page_no,
                 bbox=cell.bbox,
                 method=f"rule:{rule.rule_id}",
-                confidence=confidence - (0.15 if notes else 0),
                 restated=role == "prior" and st.restated(row.page_no, row.panel),
-                section=row.section,
                 notes=notes,
                 line_no=row.line_no,
             )
@@ -255,7 +239,7 @@ def _candidates_for_row(
 @dataclass
 class RuleResult:
     candidates: list[Candidate]
-    missing: list[str]  # headline metrics with no rule match: LLM fallback goes here
+    missing: list[str]  # headline metrics with no rule match
 
 
 ASSET_SECTIONS = frozenset({"assets", "non_current_assets", "current_assets"})
@@ -301,9 +285,7 @@ def grand_total(rows: list[Row], sections: frozenset[str]) -> Row | None:
     return None
 
 
-def apply_rules(
-    statements: dict[StatementType, StatementRows], fiscal_year: int, fy_end_month: int
-) -> RuleResult:
+def apply_rules(statements: dict[StatementType, StatementRows], fiscal_year: int) -> RuleResult:
     candidates: list[Candidate] = []
     missing: list[str] = []
     for metric in HEADLINE:
@@ -311,11 +293,10 @@ def apply_rules(
         st = statements.get(rules[0].statement)
         found = False
         if st is not None:
-            for rank, rule in enumerate(rules):
+            for rule in rules:
                 rows = [r for r in st.rows() if rule.matches(r)]
                 if rows:
-                    conf = 0.95 - 0.05 * rank - (0.1 if len(rows) > 1 else 0)
-                    cands = _candidates_for_row(rows[0], rule, st, fiscal_year, fy_end_month, conf)
+                    cands = _candidates_for_row(rows[0], rule, st, fiscal_year)
                     if len(rows) > 1:
                         for c in cands:
                             c.notes.append(f"{len(rows)} rows matched; first one used")
@@ -325,9 +306,7 @@ def apply_rules(
         if not found and metric == "total_assets" and st is not None:
             row = grand_total(st.rows(), ASSET_SECTIONS)
             if row is not None:
-                cands = _candidates_for_row(
-                    row, GRAND_TOTAL_RULE, st, fiscal_year, fy_end_month, 0.9
-                )
+                cands = _candidates_for_row(row, GRAND_TOTAL_RULE, st, fiscal_year)
                 for c in cands:  # verified by arithmetic, so not flagged for review
                     c.raw_label = "(unlabelled total of assets = sum of asset subtotals)"
                 candidates.extend(cands)
@@ -338,11 +317,9 @@ def apply_rules(
     if bs is not None:
         rows = [r for r in bs.rows() if EQ_LIAB_RULE.matches(r)]
         if rows:
-            candidates.extend(
-                _candidates_for_row(rows[0], EQ_LIAB_RULE, bs, fiscal_year, fy_end_month, 0.95)
-            )
+            candidates.extend(_candidates_for_row(rows[0], EQ_LIAB_RULE, bs, fiscal_year))
         elif (row := grand_total(bs.rows(), EQUITY_LIABILITY_SECTIONS)) is not None:
-            cands = _candidates_for_row(row, EQ_LIAB_GRAND_RULE, bs, fiscal_year, fy_end_month, 0.9)
+            cands = _candidates_for_row(row, EQ_LIAB_GRAND_RULE, bs, fiscal_year)
             for c in cands:
                 c.raw_label = "(unlabelled total of equity and liabilities)"
             candidates.extend(cands)
@@ -353,9 +330,7 @@ def apply_rules(
         )
         if rows:
             for row, rule in rows:
-                candidates.extend(
-                    _candidates_for_row(row, rule, bs, fiscal_year, fy_end_month, 0.9)
-                )
+                candidates.extend(_candidates_for_row(row, rule, bs, fiscal_year))
         elif bs is not None and any(r.section in LIABILITY_SECTIONS for r in bs.rows()):
             # The liabilities were parsed and no such line exists: the component is zero,
             # cited to the statement page and flagged for review (ADR-0004).
@@ -366,8 +341,6 @@ def apply_rules(
                         metric_code=metric,
                         column_role=role,
                         fiscal_year=year,
-                        period_end=period_end(year, fy_end_month),
-                        statement_type=BS,
                         raw_label="",
                         raw_text="",
                         value_as_printed=Decimal(0),
@@ -375,7 +348,6 @@ def apply_rules(
                         page_no=first.page_no,
                         bbox=None,
                         method="absent_line",
-                        confidence=0.6,
                         notes=["no such line in the statement of financial position"],
                     )
                 )

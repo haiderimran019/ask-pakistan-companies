@@ -76,34 +76,9 @@ def test_check_identity_reads_real_pdf_bytes():
     good = annual_report_pdf("Pioneer Cement Limited", 2026)
     result = check_identity(good, c, 2026)
     assert result.status == IdentityStatus.VERIFIED
-    assert result.page_count == 2
     assert check_identity(good, c, 2025).status == IdentityStatus.MISMATCH
 
 
 def test_image_only_pdf_is_unverifiable():
     blank = make_pdf([[], []])
     assert check_identity(blank, company(), 2026).status == IdentityStatus.UNVERIFIABLE
-
-
-def test_scanned_cover_is_verified_through_ocr_fallback():
-    c = company(ticker="PIOC", aliases="Pioneer Cement")
-    scanned = make_pdf([[], []])
-    calls = []
-
-    def fake_ocr(data, index):
-        calls.append(index)
-        return "PIONEER CEMENT LIMITED Annual Report for the year ended 30 June 2026 " + PAD
-
-    result = check_identity(scanned, c, 2026, cover_ocr=fake_ocr)
-    assert result.status == IdentityStatus.VERIFIED
-    assert "via OCR" in result.detail and calls == [0, 1]
-
-
-def test_ocr_fallback_not_used_when_text_layer_exists():
-    c = company(ticker="PIOC", aliases="Pioneer Cement")
-
-    def must_not_run(data, index):
-        raise AssertionError("OCR should not run")
-
-    pdf = annual_report_pdf("Pioneer Cement Limited", 2026)
-    assert check_identity(pdf, c, 2026, cover_ocr=must_not_run).status == IdentityStatus.VERIFIED
